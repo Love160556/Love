@@ -9,7 +9,7 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #09060b;
+      background: #08050a;
       overflow: hidden;
       font-family: system-ui, -apple-system, sans-serif;
     }
@@ -18,6 +18,7 @@
       width: 100%;
       height: 100%;
       image-rendering: pixelated;
+      touch-action: none;
     }
     .hud {
       position: fixed;
@@ -28,15 +29,15 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 999px;
-      background: rgba(20, 12, 24, 0.72);
-      border: 1px solid rgba(255, 190, 220, 0.22);
+      background: rgba(18, 10, 22, 0.78);
+      border: 1px solid rgba(255, 195, 225, 0.25);
       backdrop-filter: blur(8px);
       z-index: 10;
     }
     button {
-      background: rgba(255, 155, 195, 0.16);
-      color: #ffe8f2;
-      border: 1px solid rgba(255, 190, 220, 0.35);
+      background: rgba(255, 150, 195, 0.18);
+      color: #fff0f6;
+      border: 1px solid rgba(255, 195, 225, 0.38);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
@@ -56,7 +57,7 @@
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
 
-    // บัฟเฟอร์ความละเอียดต่ำสำหรับทำเอฟเฟกต์พิกเซล 3D
+    // บัฟเฟอร์ความละเอียดต่ำเพื่อคุมบล็อกพิกเซลให้คมเท่ากันทั้งฉาก
     const low = document.createElement("canvas");
     const lctx = low.getContext("2d");
 
@@ -74,112 +75,187 @@
     };
     const rand = rng(160556);
 
-    function pushPoint(x, y, z, color, size, group) {
+    function smoothstep(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function shadeHex(hex, factor) {
+      const [r, g, b] = hexToRgb(hex);
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return `rgb(${clamp(r * factor)},${clamp(g * factor)},${clamp(b * factor)})`;
+    }
+
+    function pushVoxel(x, y, z, hex, size, group) {
+      const angle = rand() * Math.PI * 2;
+      const dist = 260 + rand() * 340;
       POINTS.push({
         x, y, z,
-        color,
+        hex,
         size,
         group,
-        ox: (rand() - 0.5) * 420,
-        oy: (rand() - 0.5) * 420,
-        oz: (rand() - 0.5) * 420,
+        ox: Math.cos(angle) * dist + (rand() - 0.5) * 140,
+        oy: (rand() - 0.5) * 520,
+        oz: Math.sin(angle) * dist + (rand() - 0.5) * 140,
+        delay: rand() * 0.55,
         phase: rand() * Math.PI * 2
       });
     }
 
-    // 1) กระดาษห่อช่อทรงกรวย
-    for (let i = 0; i < 1600; i++) {
-      const t = rand();
-      const angle = rand() * Math.PI * 2;
-      const r = 10 + t * 92;
-      const y = 135 - t * 185;
-      const fold = Math.sin(angle * 5) * 6 * t;
-      const x = Math.cos(angle) * (r + fold);
-      const z = Math.sin(angle) * (r + fold);
-      const shade = t > 0.72 ? "#f6e7e4" : (rand() > 0.5 ? "#e5c8c7" : "#cfa8ab");
-      pushPoint(x, y, z, shade, 4.2, "wrap");
-    }
-
-    // 2) ริบบิ้นผูกช่อ
-    for (let i = 0; i < 360; i++) {
-      const t = i / 360;
-      const angle = t * Math.PI * 2;
-      const y = 42 + Math.sin(angle * 2) * 5;
-      const r = 36;
-      pushPoint(Math.cos(angle) * r, y, Math.sin(angle) * r, "#d97a9b", 4.6, "ribbon");
-    }
-
-    // 3) ใบไม้สีเขียวเข้มแซมช่อ
-    for (let b = 0; b < 9; b++) {
-      const baseAngle = (b / 9) * Math.PI * 2;
-      for (let i = 0; i < 110; i++) {
-        const u = i / 110;
-        const spread = Math.sin(u * Math.PI) * 28;
-        const r = 24 + u * 95;
-        const y = 30 - u * 115 + Math.sin(u * 3) * 14;
-        const x = Math.cos(baseAngle + (rand() - 0.5) * 0.25) * r + (rand() - 0.5) * spread;
-        const z = Math.sin(baseAngle + (rand() - 0.5) * 0.25) * r + (rand() - 0.5) * spread;
-        const col = u > 0.6 ? "#4c7a56" : "#2f523b";
-        pushPoint(x, y, z, col, 4.8, "leaf");
+    // 1) ก้านช่อรวมด้านล่าง
+    for (let s = 0; s < 7; s++) {
+      const a = (s / 7) * Math.PI * 2;
+      const bx = Math.cos(a) * 12;
+      const bz = Math.sin(a) * 12;
+      for (let i = 0; i < 26; i++) {
+        const t = i / 25;
+        pushVoxel(
+          bx * (1 - t * 0.35),
+          148 - t * 145,
+          bz * (1 - t * 0.35),
+          t > 0.7 ? "#4d7c52" : "#315838",
+          5.2,
+          "stem"
+        );
       }
     }
 
-    // 4) ดอกลิลลี่หลายดอก (กลีบชมพู-ขาว + เกสรเหลือง/น้ำตาล)
+    // 2) กระดาษห่อช่อทรงกรวยซ้อนชั้น (ครีม-ชมพูหม่น)
+    for (let i = 0; i < 2100; i++) {
+      const t = rand();
+      const angle = rand() * Math.PI * 2;
+      const r = 14 + Math.pow(t, 0.88) * 98;
+      const y = 128 - t * 165;
+      const pleat = Math.cos(angle * 6) * 7 * t;
+      const x = Math.cos(angle) * (r + pleat);
+      const z = Math.sin(angle) * (r + pleat);
+
+      const frontBias = Math.sin(angle);
+      let col = "#dfc2c4";
+      if (t > 0.78) col = "#f7ece9";
+      else if (frontBias > 0.25) col = "#ebd3d2";
+      else if (frontBias < -0.35) col = "#b89399";
+      pushVoxel(x, y, z, col, 4.8, "wrap");
+    }
+
+    // 3) โบว์และริบบิ้นผูกช่อ
+    for (let i = 0; i < 260; i++) {
+      const a = (i / 260) * Math.PI * 2;
+      pushVoxel(Math.cos(a) * 34, 46 + Math.sin(a * 3) * 3, Math.sin(a) * 34, "#d46a8e", 5.0, "ribbon");
+    }
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 65; i++) {
+        const u = i / 64;
+        const ang = u * Math.PI * 1.4;
+        pushVoxel(
+          side * (10 + Math.sin(ang) * 28),
+          44 - Math.cos(ang) * 14,
+          Math.sin(u * Math.PI) * 14,
+          u > 0.7 ? "#f2a7c0" : "#d46a8e",
+          4.6,
+          "ribbon"
+        );
+      }
+    }
+
+    // 4) ใบลิลลี่โค้งยาวแซมรอบช่อ
+    const leafAngles = [0.2, 1.1, 2.0, 2.9, 3.8, 4.7, 5.6, 0.7, 2.4, 4.2];
+    leafAngles.forEach((ang, idx) => {
+      const len = 85 + (idx % 3) * 22;
+      for (let i = 0; i < 48; i++) {
+        const u = i / 47;
+        const width = Math.sin(u * Math.PI) * 16 * (1 - u * 0.35);
+        const curveY = -u * len * 0.78 + Math.pow(u, 2.1) * 28;
+        const curveR = 26 + u * len * 0.65;
+        for (let w = -1; w <= 1; w += 0.5) {
+          const r = curveR + w * width;
+          pushVoxel(
+            Math.cos(ang) * r - Math.sin(ang) * w * 6,
+            curveY,
+            Math.sin(ang) * r + Math.cos(ang) * w * 6,
+            u > 0.72 ? "#598a5b" : (w === 0 ? "#426e47" : "#2d5235"),
+            4.8,
+            "leaf"
+          );
+        }
+      }
+    });
+
+    // 5) ดอกลิลลี่ 8 ดอก (กลีบเรียวโค้งงอน + จุดกระ + เกสรยาว)
     const blooms = [
-      { cx: 0, cy: -92, cz: 18, scale: 1.05, tiltX: 0.35, tiltZ: 0.0 },
-      { cx: -56, cy: -74, cz: 6, scale: 0.92, tiltX: 0.2, tiltZ: -0.45 },
-      { cx: 58, cy: -76, cz: 10, scale: 0.92, tiltX: 0.2, tiltZ: 0.45 },
-      { cx: -32, cy: -112, cz: -34, scale: 0.85, tiltX: -0.25, tiltZ: -0.25 },
-      { cx: 36, cy: -108, cz: -28, scale: 0.86, tiltX: -0.2, tiltZ: 0.3 },
-      { cx: 0, cy: -52, cz: 46, scale: 0.82, tiltX: 0.65, tiltZ: 0.0 },
-      { cx: -78, cy: -42, cz: -14, scale: 0.76, tiltX: 0.1, tiltZ: -0.65 },
-      { cx: 76, cy: -46, cz: -12, scale: 0.76, tiltX: 0.1, tiltZ: 0.65 }
+      { cx: 0,   cy: -98, cz: 26,  sc: 1.08, rx: 0.48, rz: 0.02 },
+      { cx: -58, cy: -82, cz: 10,  sc: 0.96, rx: 0.32, rz: -0.42 },
+      { cx: 60,  cy: -80, cz: 14,  sc: 0.96, rx: 0.32, rz: 0.42 },
+      { cx: -34, cy: -116, cz: -34, sc: 0.88, rx: -0.18, rz: -0.25 },
+      { cx: 36,  cy: -114, cz: -30, sc: 0.88, rx: -0.18, rz: 0.28 },
+      { cx: 0,   cy: -56, cz: 54,  sc: 0.86, rx: 0.76, rz: 0.0 },
+      { cx: -84, cy: -48, cz: -10, sc: 0.78, rx: 0.16, rz: -0.68 },
+      { cx: 82,  cy: -50, cz: -8,  sc: 0.78, rx: 0.16, rz: 0.68 }
     ];
 
+    function rotXYZ(x, y, z, rx, ry, rz) {
+      let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+      let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+      let x2 = x * Math.cos(ry) + z1 * Math.sin(ry);
+      let z2 = -x * Math.sin(ry) + z1 * Math.cos(ry);
+      let x3 = x2 * Math.cos(rz) - y1 * Math.sin(rz);
+      let y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz);
+      return [x3, y3, z2];
+    }
+
     for (const fl of blooms) {
-      const petals = 6;
-      for (let p = 0; p < petals; p++) {
-        const pAngle = (p / petals) * Math.PI * 2;
-        for (let u = 0; u <= 1; u += 0.055) {
-          const width = Math.sin(u * Math.PI) * 24 * fl.scale;
-          const length = u * 54 * fl.scale;
-          const curl = Math.pow(u, 2.2) * 18 * fl.scale;
-          for (let v = -1; v <= 1; v += 0.22) {
-            let px = v * width;
-            let py = -length * 0.65 - curl * 0.4;
-            let pz = length * 0.75 + curl * 0.65;
+      for (let p = 0; p < 6; p++) {
+        const pYaw = (p / 6) * Math.PI * 2 + (fl.cx * 0.01);
+        const outer = p % 2 === 0;
+        const flare = outer ? 1.08 : 0.94;
 
-            // หมุนกลีบตามรอบดอก
-            const rx = px * Math.cos(pAngle) - pz * Math.sin(pAngle);
-            const rz = px * Math.sin(pAngle) + pz * Math.cos(pAngle);
+        for (let u = 0; u <= 1; u += 0.085) {
+          // ทรงกลีบลิลลี่: โคนแคบ กลางกว้าง ปลายแหลมโค้งงอนออกด้านนอก
+          const width = Math.pow(Math.sin(Math.pow(u, 0.78) * Math.PI), 0.85) * 23 * fl.sc * flare;
+          const length = u * 54 * fl.sc;
+          const reflex = Math.pow(Math.max(0, (u - 0.55) / 0.45), 1.9) * 22 * fl.sc;
 
-            // ไล่สีดอกลิลลี่: ขอบชมพูเข้ม กลางอ่อนอมขาว + จุดกระ
+          for (let v = -1; v <= 1; v += 0.34) {
+            const keel = (1 - Math.abs(v)) * 4.5 * fl.sc;
+            const lx = v * width;
+            const ly = -length * 0.58 - reflex * 0.55 + keel * 0.3;
+            const lz = length * 0.76 + reflex * 0.72 + keel;
+
+            const [rx, ry, rz] = rotXYZ(lx, ly, lz, fl.rx, pYaw, fl.rz);
+
             const edge = Math.abs(v);
-            let col = "#fff3f7";
-            if (u < 0.35 && Math.abs(v) < 0.35 && rand() > 0.65) col = "#7a2943";
-            else if (edge > 0.72 || u > 0.82) col = "#e87ca3";
-            else if (u > 0.45) col = "#f8bdd2";
+            let hex = "#fff5f8";
+            if (u < 0.38 && edge < 0.35 && rand() > 0.58) hex = "#7c2643";
+            else if (u < 0.22) hex = "#d8f0b8"; // โคนกลีบอมเขียวอ่อนแบบลิลลี่
+            else if (edge > 0.72 || u > 0.84) hex = "#e4729b";
+            else if (u > 0.48) hex = "#f9c4d7";
 
-            // เอียงดอก
-            const y1 = py * Math.cos(fl.tiltX) - rz * Math.sin(fl.tiltX);
-            const z1 = py * Math.sin(fl.tiltX) + rz * Math.cos(fl.tiltX);
-            const x2 = rx * Math.cos(fl.tiltZ) - y1 * Math.sin(fl.tiltZ);
-            const y2 = rx * Math.sin(fl.tiltZ) + y1 * Math.cos(fl.tiltZ);
-
-            pushPoint(fl.cx + x2, fl.cy + y2, fl.cz + z1, col, 4.4, "lily");
+            pushVoxel(fl.cx + rx, fl.cy + ry, fl.cz + rz, hex, 4.3, "lily");
           }
         }
       }
 
-      // เกสรกลางดอก
+      // ก้านเกสร + หัวเกสรสีส้มอิฐ
       for (let s = 0; s < 6; s++) {
-        const a = (s / 6) * Math.PI * 2;
-        for (let k = 0; k < 7; k++) {
-          const r = 4 + k * 4.2 * fl.scale;
-          const x = fl.cx + Math.cos(a) * r;
-          const y = fl.cy - k * 3.5 * fl.scale;
-          const z = fl.cz + Math.sin(a) * r;
-          pushPoint(x, y, z, k === 6 ? "#c97a2b" : "#f5e3b3", 3.6, "stamen");
+        const a = (s / 6) * Math.PI * 2 + 0.3;
+        for (let k = 0; k < 8; k++) {
+          const u = k / 7;
+          const r = (2 + u * 24) * fl.sc;
+          const y = -u * 30 * fl.sc + Math.pow(u, 2) * 10 * fl.sc;
+          const [rx, ry, rz] = rotXYZ(Math.cos(a) * r, y, Math.sin(a) * r, fl.rx, 0, fl.rz);
+          pushVoxel(
+            fl.cx + rx,
+            fl.cy + ry,
+            fl.cz + rz,
+            k === 7 ? "#c86d25" : "#f3e3b8",
+            k === 7 ? 4.8 : 3.0,
+            "stamen"
+          );
         }
       }
     }
@@ -188,9 +264,9 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
-      const scale = pixelMode ? 0.28 : 1;
-      low.width = Math.max(180, Math.floor(window.innerWidth * scale));
-      low.height = Math.max(240, Math.floor(window.innerHeight * scale));
+      const scale = pixelMode ? 0.34 : 1;
+      low.width = Math.max(220, Math.floor(window.innerWidth * scale));
+      low.height = Math.max(300, Math.floor(window.innerHeight * scale));
     }
     window.addEventListener("resize", resize);
     resize();
@@ -210,62 +286,64 @@
       resize();
     };
 
-    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
     function render(now) {
       const elapsed = (now - startTime) / 1000;
-      const assemble = Math.min(1, elapsed / 3.2);
-      const e = easeOutCubic(assemble);
+      const assemble = smoothstep(0, 2.8, elapsed);
 
       // ซูมเข้า-ออกคล้ายในคลิป
-      const zoomCycle = 1 + Math.sin(elapsed * 0.7) * 0.14 + (1 - e) * 0.35;
-      const yaw = Math.sin(elapsed * 0.45) * 0.55 + dragYaw;
-      const pitch = 0.16 + Math.sin(elapsed * 0.3) * 0.08;
+      const zoomCycle = 1 + Math.sin(elapsed * 0.65) * 0.16 + (1 - assemble) * 0.32;
+      const yaw = Math.sin(elapsed * 0.42) * 0.58 + dragYaw;
+      const pitch = 0.18 + Math.sin(elapsed * 0.28) * 0.06;
 
       const w = low.width;
       const h = low.height;
-      lctx.fillStyle = "#09060b";
+      lctx.fillStyle = "#08050a";
       lctx.fillRect(0, 0, w, h);
 
-      // ฉากหลังดาว/ละอองบางๆ
-      for (let i = 0; i < 40; i++) {
-        const sx = ((i * 97 + elapsed * 12) % w);
-        const sy = ((i * 53 + Math.sin(elapsed + i) * 8) % h);
-        lctx.fillStyle = "rgba(255, 200, 225, 0.25)";
+      // ละอองเรืองแสงฉากหลัง
+      for (let i = 0; i < 48; i++) {
+        const sx = (i * 89 + elapsed * 10) % w;
+        const sy = (i * 59 + Math.cos(elapsed * 0.8 + i) * 7) % h;
+        lctx.fillStyle = i % 3 === 0 ? "rgba(255,180,215,0.28)" : "rgba(255,245,250,0.16)";
         lctx.fillRect(sx, sy, 2, 2);
       }
 
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-      const fov = Math.min(w, h) * 0.95;
+      const [cosY, sinY] = [Math.cos(yaw), Math.sin(yaw)];
+      const [cosP, sinP] = [Math.cos(pitch), Math.sin(pitch)];
+      const fov = Math.min(w, h) * 0.98;
 
       const projected = [];
       for (let i = 0; i < POINTS.length; i++) {
         const p = POINTS[i];
-        const localE = Math.min(1, Math.max(0, (elapsed - (p.group === "lily" ? 0.5 : 0)) / 2.6));
-        const k = easeOutCubic(localE);
+        const k = smoothstep(p.delay, p.delay + 1.45, elapsed);
 
-        let x = p.ox * (1 - k) + p.x * k;
-        let y = p.oy * (1 - k) + p.y * k + Math.sin(elapsed * 2 + p.phase) * 2.2 * k;
-        let z = p.oz * (1 - k) + p.z * k;
+        const x = p.ox * (1 - k) + p.x * k;
+        const y = p.oy * (1 - k) + p.y * k + Math.sin(elapsed * 1.9 + p.phase) * 1.8 * k;
+        const z = p.oz * (1 - k) + p.z * k;
 
-        const x1 = x * cosY - z * sinY;
-        const z1 = x * sinY + z * cosY;
-        const y2 = y * cosP - z1 * sinP;
-        const z2 = y * sinP + z1 * cosP + 360 * zoomCycle;
+        const [x1, y1, z1] = rotXYZ(x, y, z, pitch, yaw, 0);
+        const z2 = z1 + 365 * zoomCycle;
+        if (z2 <= 25) continue;
 
-        if (z2 <= 20) continue;
         const scale = fov / z2;
-        const sx = w * 0.5 + x1 * scale;
-        const sy = h * 0.54 + y2 * scale;
-        projected.push({ sx, sy, z2, size: Math.max(1.5, p.size * scale * 0.55), color: p.color });
+        const depthShade = Math.max(0.55, Math.min(1.12, 1.32 - (z2 - 220) / 480));
+        projected.push({
+          sx: w * 0.5 + x1 * scale,
+          sy: h * 0.55 + y1 * scale,
+          z2,
+          size: Math.max(1.6, p.size * scale * 0.58),
+          color: shadeHex(p.hex, depthShade)
+        });
       }
 
       projected.sort((a, b) => b.z2 - a.z2);
       for (let i = 0; i < projected.length; i++) {
         const pt = projected[i];
+        const px = Math.floor(pt.sx);
+        const py = Math.floor(pt.sy);
+        const sz = Math.ceil(pt.size);
         lctx.fillStyle = pt.color;
-        lctx.fillRect(Math.floor(pt.sx), Math.floor(pt.sy), Math.ceil(pt.size), Math.ceil(pt.size));
+        lctx.fillRect(px, py, sz, sz);
       }
 
       ctx.imageSmoothingEnabled = false;
