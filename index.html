@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pixel Lily Bouquet 3D</title>
+  <title>Pixel Lily Bouquet 3D — v2</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
-      background: #08050a;
+      background: #070409;
       overflow: hidden;
       font-family: system-ui, -apple-system, sans-serif;
     }
@@ -29,7 +29,7 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 999px;
-      background: rgba(18, 10, 22, 0.78);
+      background: rgba(18, 10, 22, 0.8);
       border: 1px solid rgba(255, 195, 225, 0.25);
       backdrop-filter: blur(8px);
       z-index: 10;
@@ -44,9 +44,19 @@
       cursor: pointer;
     }
     button:active { transform: scale(0.97); }
+    .tag {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      font-size: 11px;
+      color: rgba(255, 215, 232, 0.55);
+      pointer-events: none;
+      z-index: 10;
+    }
   </style>
 </head>
 <body>
+  <div class="tag">LILY BOUQUET 3D · v2</div>
   <canvas id="scene"></canvas>
   <div class="hud">
     <button id="replayBtn">เล่นซ้ำ</button>
@@ -57,7 +67,6 @@
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
 
-    // บัฟเฟอร์ความละเอียดต่ำเพื่อคุมบล็อกพิกเซลให้คมเท่ากันทั้งฉาก
     const low = document.createElement("canvas");
     const lctx = low.getContext("2d");
 
@@ -73,7 +82,7 @@
       if (s <= 0) s += 2147483646;
       return () => (s = (s * 16807) % 2147483647) / 2147483647;
     };
-    const rand = rng(160556);
+    const rand = rng(20261218);
 
     function smoothstep(e0, e1, x) {
       const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
@@ -93,7 +102,7 @@
 
     function pushVoxel(x, y, z, hex, size, group) {
       const angle = rand() * Math.PI * 2;
-      const dist = 260 + rand() * 340;
+      const dist = 280 + rand() * 340;
       POINTS.push({
         x, y, z,
         hex,
@@ -102,53 +111,52 @@
         ox: Math.cos(angle) * dist + (rand() - 0.5) * 140,
         oy: (rand() - 0.5) * 520,
         oz: Math.sin(angle) * dist + (rand() - 0.5) * 140,
-        delay: rand() * 0.55,
+        delay: rand() * 0.5,
         phase: rand() * Math.PI * 2
       });
     }
 
-    // 1) ก้านช่อรวมด้านล่าง
+    // 1) ก้านช่อ
     for (let s = 0; s < 7; s++) {
       const a = (s / 7) * Math.PI * 2;
-      const bx = Math.cos(a) * 12;
-      const bz = Math.sin(a) * 12;
-      for (let i = 0; i < 26; i++) {
-        const t = i / 25;
+      const bx = Math.cos(a) * 11;
+      const bz = Math.sin(a) * 11;
+      for (let i = 0; i < 24; i++) {
+        const t = i / 23;
         pushVoxel(
           bx * (1 - t * 0.35),
-          148 - t * 145,
+          146 - t * 140,
           bz * (1 - t * 0.35),
-          t > 0.7 ? "#4d7c52" : "#315838",
-          5.2,
+          t > 0.7 ? "#4d7c52" : "#2f5436",
+          5.0,
           "stem"
         );
       }
     }
 
-    // 2) กระดาษห่อช่อทรงกรวยซ้อนชั้น (ครีม-ชมพูหม่น)
-    for (let i = 0; i < 2100; i++) {
+    // 2) กระดาษห่อช่อทรงกรวย
+    for (let i = 0; i < 2000; i++) {
       const t = rand();
       const angle = rand() * Math.PI * 2;
-      const r = 14 + Math.pow(t, 0.88) * 98;
-      const y = 128 - t * 165;
-      const pleat = Math.cos(angle * 6) * 7 * t;
+      const r = 13 + Math.pow(t, 0.88) * 96;
+      const y = 126 - t * 162;
+      const pleat = Math.cos(angle * 6) * 6.5 * t;
       const x = Math.cos(angle) * (r + pleat);
       const z = Math.sin(angle) * (r + pleat);
-
       const frontBias = Math.sin(angle);
       let col = "#dfc2c4";
       if (t > 0.78) col = "#f7ece9";
       else if (frontBias > 0.25) col = "#ebd3d2";
       else if (frontBias < -0.35) col = "#b89399";
-      pushVoxel(x, y, z, col, 4.8, "wrap");
+      pushVoxel(x, y, z, col, 4.7, "wrap");
     }
 
-    // 3) โบว์และริบบิ้นผูกช่อ
+    // 3) ริบบิ้นและโบว์
     for (let i = 0; i < 260; i++) {
       const a = (i / 260) * Math.PI * 2;
-      pushVoxel(Math.cos(a) * 34, 46 + Math.sin(a * 3) * 3, Math.sin(a) * 34, "#d46a8e", 5.0, "ribbon");
+      pushVoxel(Math.cos(a) * 34, 46 + Math.sin(a * 3) * 3, Math.sin(a) * 34, "#d46a8e", 4.9, "ribbon");
     }
-    for (let side of [-1, 1]) {
+    for (const side of [-1, 1]) {
       for (let i = 0; i < 65; i++) {
         const u = i / 64;
         const ang = u * Math.PI * 1.4;
@@ -157,21 +165,21 @@
           44 - Math.cos(ang) * 14,
           Math.sin(u * Math.PI) * 14,
           u > 0.7 ? "#f2a7c0" : "#d46a8e",
-          4.6,
+          4.5,
           "ribbon"
         );
       }
     }
 
-    // 4) ใบลิลลี่โค้งยาวแซมรอบช่อ
+    // 4) ใบลิลลี่โค้งยาว
     const leafAngles = [0.2, 1.1, 2.0, 2.9, 3.8, 4.7, 5.6, 0.7, 2.4, 4.2];
     leafAngles.forEach((ang, idx) => {
-      const len = 85 + (idx % 3) * 22;
-      for (let i = 0; i < 48; i++) {
-        const u = i / 47;
-        const width = Math.sin(u * Math.PI) * 16 * (1 - u * 0.35);
-        const curveY = -u * len * 0.78 + Math.pow(u, 2.1) * 28;
-        const curveR = 26 + u * len * 0.65;
+      const len = 84 + (idx % 3) * 20;
+      for (let i = 0; i < 44; i++) {
+        const u = i / 43;
+        const width = Math.sin(u * Math.PI) * 15 * (1 - u * 0.35);
+        const curveY = -u * len * 0.76 + Math.pow(u, 2.1) * 26;
+        const curveR = 26 + u * len * 0.62;
         for (let w = -1; w <= 1; w += 0.5) {
           const r = curveR + w * width;
           pushVoxel(
@@ -179,14 +187,14 @@
             curveY,
             Math.sin(ang) * r + Math.cos(ang) * w * 6,
             u > 0.72 ? "#598a5b" : (w === 0 ? "#426e47" : "#2d5235"),
-            4.8,
+            4.7,
             "leaf"
           );
         }
       }
     });
 
-    // 5) ดอกลิลลี่ 8 ดอก (กลีบเรียวโค้งงอน + จุดกระ + เกสรยาว)
+    // 5) ดอกลิลลี่ 8 ดอก
     const blooms = [
       { cx: 0,   cy: -98, cz: 26,  sc: 1.08, rx: 0.48, rz: 0.02 },
       { cx: -58, cy: -82, cz: 10,  sc: 0.96, rx: 0.32, rz: -0.42 },
@@ -210,28 +218,25 @@
 
     for (const fl of blooms) {
       for (let p = 0; p < 6; p++) {
-        const pYaw = (p / 6) * Math.PI * 2 + (fl.cx * 0.01);
-        const outer = p % 2 === 0;
-        const flare = outer ? 1.08 : 0.94;
+        const pYaw = (p / 6) * Math.PI * 2 + fl.cx * 0.01;
+        const flare = p % 2 === 0 ? 1.08 : 0.94;
 
-        for (let u = 0; u <= 1; u += 0.085) {
-          // ทรงกลีบลิลลี่: โคนแคบ กลางกว้าง ปลายแหลมโค้งงอนออกด้านนอก
+        for (let u = 0; u <= 1; u += 0.09) {
           const width = Math.pow(Math.sin(Math.pow(u, 0.78) * Math.PI), 0.85) * 23 * fl.sc * flare;
           const length = u * 54 * fl.sc;
           const reflex = Math.pow(Math.max(0, (u - 0.55) / 0.45), 1.9) * 22 * fl.sc;
 
-          for (let v = -1; v <= 1; v += 0.34) {
+          for (let v = -1; v <= 1; v += 0.36) {
             const keel = (1 - Math.abs(v)) * 4.5 * fl.sc;
             const lx = v * width;
             const ly = -length * 0.58 - reflex * 0.55 + keel * 0.3;
             const lz = length * 0.76 + reflex * 0.72 + keel;
 
             const [rx, ry, rz] = rotXYZ(lx, ly, lz, fl.rx, pYaw, fl.rz);
-
             const edge = Math.abs(v);
             let hex = "#fff5f8";
             if (u < 0.38 && edge < 0.35 && rand() > 0.58) hex = "#7c2643";
-            else if (u < 0.22) hex = "#d8f0b8"; // โคนกลีบอมเขียวอ่อนแบบลิลลี่
+            else if (u < 0.22) hex = "#d8f0b8";
             else if (edge > 0.72 || u > 0.84) hex = "#e4729b";
             else if (u > 0.48) hex = "#f9c4d7";
 
@@ -240,7 +245,6 @@
         }
       }
 
-      // ก้านเกสร + หัวเกสรสีส้มอิฐ
       for (let s = 0; s < 6; s++) {
         const a = (s / 6) * Math.PI * 2 + 0.3;
         for (let k = 0; k < 8; k++) {
@@ -290,17 +294,15 @@
       const elapsed = (now - startTime) / 1000;
       const assemble = smoothstep(0, 2.8, elapsed);
 
-      // ซูมเข้า-ออกคล้ายในคลิป
       const zoomCycle = 1 + Math.sin(elapsed * 0.65) * 0.16 + (1 - assemble) * 0.32;
       const yaw = Math.sin(elapsed * 0.42) * 0.58 + dragYaw;
       const pitch = 0.18 + Math.sin(elapsed * 0.28) * 0.06;
 
       const w = low.width;
       const h = low.height;
-      lctx.fillStyle = "#08050a";
+      lctx.fillStyle = "#070409";
       lctx.fillRect(0, 0, w, h);
 
-      // ละอองเรืองแสงฉากหลัง
       for (let i = 0; i < 48; i++) {
         const sx = (i * 89 + elapsed * 10) % w;
         const sy = (i * 59 + Math.cos(elapsed * 0.8 + i) * 7) % h;
@@ -308,11 +310,9 @@
         lctx.fillRect(sx, sy, 2, 2);
       }
 
-      const [cosY, sinY] = [Math.cos(yaw), Math.sin(yaw)];
-      const [cosP, sinP] = [Math.cos(pitch), Math.sin(pitch)];
       const fov = Math.min(w, h) * 0.98;
-
       const projected = [];
+
       for (let i = 0; i < POINTS.length; i++) {
         const p = POINTS[i];
         const k = smoothstep(p.delay, p.delay + 1.45, elapsed);
@@ -339,11 +339,8 @@
       projected.sort((a, b) => b.z2 - a.z2);
       for (let i = 0; i < projected.length; i++) {
         const pt = projected[i];
-        const px = Math.floor(pt.sx);
-        const py = Math.floor(pt.sy);
-        const sz = Math.ceil(pt.size);
         lctx.fillStyle = pt.color;
-        lctx.fillRect(px, py, sz, sz);
+        lctx.fillRect(Math.floor(pt.sx), Math.floor(pt.sy), Math.ceil(pt.size), Math.ceil(pt.size));
       }
 
       ctx.imageSmoothingEnabled = false;
