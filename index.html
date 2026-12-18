@@ -3,316 +3,279 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Love Pan ❤️ Infinity</title>
+  <title>Pixel Lily Bouquet 3D</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: #000000;
-      color: #ff2a4b;
-      font-family: 'Courier New', Courier, monospace;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      cursor: pointer;
-    }
-
-    canvas {
-      display: block;
-      position: fixed;
-      inset: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
       width: 100%;
       height: 100%;
+      background: #09060b;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
     }
-
-    .controls {
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    .hud {
       position: fixed;
-      bottom: 18px;
       left: 50%;
+      bottom: 18px;
       transform: translateX(-50%);
       display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(20, 0, 6, 0.72);
-      border: 1px solid rgba(255, 60, 90, 0.35);
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(20, 12, 24, 0.72);
+      border: 1px solid rgba(255, 190, 220, 0.22);
       backdrop-filter: blur(8px);
-      padding: 8px 16px;
-      border-radius: 999px;
       z-index: 10;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 13px;
-      color: #ffd6de;
     }
-
-    .controls button {
-      background: rgba(255, 42, 75, 0.22);
-      color: #fff;
-      border: 1px solid rgba(255, 80, 110, 0.45);
+    button {
+      background: rgba(255, 155, 195, 0.16);
+      color: #ffe8f2;
+      border: 1px solid rgba(255, 190, 220, 0.35);
       border-radius: 999px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       font-size: 12px;
       cursor: pointer;
-      transition: 0.2s;
     }
-
-    .controls button:hover {
-      background: rgba(255, 42, 75, 0.45);
-    }
-
-    .controls input[type="range"] {
-      width: 90px;
-      accent-color: #ff2a4b;
-      cursor: pointer;
-    }
-
-    .hint {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 12px;
-      color: rgba(255, 180, 195, 0.65);
-      letter-spacing: 0.5px;
-      z-index: 10;
-      pointer-events: none;
-    }
+    button:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
-  <div class="hint">แตะหน้าจอเพื่อปล่อยหัวใจ ❤️</div>
-  <canvas id="c"></canvas>
-
-  <div class="controls" onclick="event.stopPropagation()">
-    <button id="toggleBtn">หยุดชั่วคราว</button>
-    <label style="display:flex;align-items:center;gap:6px;">
-      ความเร็ว
-      <input id="speedRange" type="range" min="0.4" max="2.5" step="0.1" value="1" />
-    </label>
-    <button id="fsBtn">เต็มจอ</button>
+  <canvas id="scene"></canvas>
+  <div class="hud">
+    <button id="replayBtn">เล่นซ้ำ</button>
+    <button id="pixelBtn">พิกเซล: เปิด</button>
   </div>
 
   <script>
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-    const toggleBtn = document.getElementById('toggleBtn');
-    const speedRange = document.getElementById('speedRange');
-    const fsBtn = document.getElementById('fsBtn');
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
 
-    let width = 0, height = 0, dpr = 1;
-    let running = true;
-    let speed = 1;
-    let t = 0;
-    let lastTime = performance.now();
+    // บัฟเฟอร์ความละเอียดต่ำสำหรับทำเอฟเฟกต์พิกเซล 3D
+    const low = document.createElement("canvas");
+    const lctx = low.getContext("2d");
 
-    const bursts = [];
+    let pixelMode = true;
+    let startTime = performance.now();
+    let dragYaw = 0;
+    let dragging = false;
+    let lastX = 0;
+
+    const POINTS = [];
+    const rng = (seed) => {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => (s = (s * 16807) % 2147483647) / 2147483647;
+    };
+    const rand = rng(160556);
+
+    function pushPoint(x, y, z, color, size, group) {
+      POINTS.push({
+        x, y, z,
+        color,
+        size,
+        group,
+        ox: (rand() - 0.5) * 420,
+        oy: (rand() - 0.5) * 420,
+        oz: (rand() - 0.5) * 420,
+        phase: rand() * Math.PI * 2
+      });
+    }
+
+    // 1) กระดาษห่อช่อทรงกรวย
+    for (let i = 0; i < 1600; i++) {
+      const t = rand();
+      const angle = rand() * Math.PI * 2;
+      const r = 10 + t * 92;
+      const y = 135 - t * 185;
+      const fold = Math.sin(angle * 5) * 6 * t;
+      const x = Math.cos(angle) * (r + fold);
+      const z = Math.sin(angle) * (r + fold);
+      const shade = t > 0.72 ? "#f6e7e4" : (rand() > 0.5 ? "#e5c8c7" : "#cfa8ab");
+      pushPoint(x, y, z, shade, 4.2, "wrap");
+    }
+
+    // 2) ริบบิ้นผูกช่อ
+    for (let i = 0; i < 360; i++) {
+      const t = i / 360;
+      const angle = t * Math.PI * 2;
+      const y = 42 + Math.sin(angle * 2) * 5;
+      const r = 36;
+      pushPoint(Math.cos(angle) * r, y, Math.sin(angle) * r, "#d97a9b", 4.6, "ribbon");
+    }
+
+    // 3) ใบไม้สีเขียวเข้มแซมช่อ
+    for (let b = 0; b < 9; b++) {
+      const baseAngle = (b / 9) * Math.PI * 2;
+      for (let i = 0; i < 110; i++) {
+        const u = i / 110;
+        const spread = Math.sin(u * Math.PI) * 28;
+        const r = 24 + u * 95;
+        const y = 30 - u * 115 + Math.sin(u * 3) * 14;
+        const x = Math.cos(baseAngle + (rand() - 0.5) * 0.25) * r + (rand() - 0.5) * spread;
+        const z = Math.sin(baseAngle + (rand() - 0.5) * 0.25) * r + (rand() - 0.5) * spread;
+        const col = u > 0.6 ? "#4c7a56" : "#2f523b";
+        pushPoint(x, y, z, col, 4.8, "leaf");
+      }
+    }
+
+    // 4) ดอกลิลลี่หลายดอก (กลีบชมพู-ขาว + เกสรเหลือง/น้ำตาล)
+    const blooms = [
+      { cx: 0, cy: -92, cz: 18, scale: 1.05, tiltX: 0.35, tiltZ: 0.0 },
+      { cx: -56, cy: -74, cz: 6, scale: 0.92, tiltX: 0.2, tiltZ: -0.45 },
+      { cx: 58, cy: -76, cz: 10, scale: 0.92, tiltX: 0.2, tiltZ: 0.45 },
+      { cx: -32, cy: -112, cz: -34, scale: 0.85, tiltX: -0.25, tiltZ: -0.25 },
+      { cx: 36, cy: -108, cz: -28, scale: 0.86, tiltX: -0.2, tiltZ: 0.3 },
+      { cx: 0, cy: -52, cz: 46, scale: 0.82, tiltX: 0.65, tiltZ: 0.0 },
+      { cx: -78, cy: -42, cz: -14, scale: 0.76, tiltX: 0.1, tiltZ: -0.65 },
+      { cx: 76, cy: -46, cz: -12, scale: 0.76, tiltX: 0.1, tiltZ: 0.65 }
+    ];
+
+    for (const fl of blooms) {
+      const petals = 6;
+      for (let p = 0; p < petals; p++) {
+        const pAngle = (p / petals) * Math.PI * 2;
+        for (let u = 0; u <= 1; u += 0.055) {
+          const width = Math.sin(u * Math.PI) * 24 * fl.scale;
+          const length = u * 54 * fl.scale;
+          const curl = Math.pow(u, 2.2) * 18 * fl.scale;
+          for (let v = -1; v <= 1; v += 0.22) {
+            let px = v * width;
+            let py = -length * 0.65 - curl * 0.4;
+            let pz = length * 0.75 + curl * 0.65;
+
+            // หมุนกลีบตามรอบดอก
+            const rx = px * Math.cos(pAngle) - pz * Math.sin(pAngle);
+            const rz = px * Math.sin(pAngle) + pz * Math.cos(pAngle);
+
+            // ไล่สีดอกลิลลี่: ขอบชมพูเข้ม กลางอ่อนอมขาว + จุดกระ
+            const edge = Math.abs(v);
+            let col = "#fff3f7";
+            if (u < 0.35 && Math.abs(v) < 0.35 && rand() > 0.65) col = "#7a2943";
+            else if (edge > 0.72 || u > 0.82) col = "#e87ca3";
+            else if (u > 0.45) col = "#f8bdd2";
+
+            // เอียงดอก
+            const y1 = py * Math.cos(fl.tiltX) - rz * Math.sin(fl.tiltX);
+            const z1 = py * Math.sin(fl.tiltX) + rz * Math.cos(fl.tiltX);
+            const x2 = rx * Math.cos(fl.tiltZ) - y1 * Math.sin(fl.tiltZ);
+            const y2 = rx * Math.sin(fl.tiltZ) + y1 * Math.cos(fl.tiltZ);
+
+            pushPoint(fl.cx + x2, fl.cy + y2, fl.cz + z1, col, 4.4, "lily");
+          }
+        }
+      }
+
+      // เกสรกลางดอก
+      for (let s = 0; s < 6; s++) {
+        const a = (s / 6) * Math.PI * 2;
+        for (let k = 0; k < 7; k++) {
+          const r = 4 + k * 4.2 * fl.scale;
+          const x = fl.cx + Math.cos(a) * r;
+          const y = fl.cy - k * 3.5 * fl.scale;
+          const z = fl.cz + Math.sin(a) * r;
+          pushPoint(x, y, z, k === 6 ? "#c97a2b" : "#f5e3b3", 3.6, "stamen");
+        }
+      }
+    }
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      const scale = pixelMode ? 0.28 : 1;
+      low.width = Math.max(180, Math.floor(window.innerWidth * scale));
+      low.height = Math.max(240, Math.floor(window.innerHeight * scale));
     }
-    window.addEventListener('resize', resize);
+    window.addEventListener("resize", resize);
     resize();
 
-    toggleBtn.addEventListener('click', () => {
-      running = !running;
-      toggleBtn.textContent = running ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      dragYaw += (e.clientX - lastX) * 0.012;
+      lastX = e.clientX;
     });
 
-    speedRange.addEventListener('input', (e) => {
-      speed = parseFloat(e.target.value);
-    });
+    document.getElementById("replayBtn").onclick = () => { startTime = performance.now(); };
+    document.getElementById("pixelBtn").onclick = (e) => {
+      pixelMode = !pixelMode;
+      e.target.textContent = `พิกเซล: ${pixelMode ? "เปิด" : "ปิด"}`;
+      resize();
+    };
 
-    fsBtn.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.();
-      } else {
-        document.exitFullscreen?.();
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+      const assemble = Math.min(1, elapsed / 3.2);
+      const e = easeOutCubic(assemble);
+
+      // ซูมเข้า-ออกคล้ายในคลิป
+      const zoomCycle = 1 + Math.sin(elapsed * 0.7) * 0.14 + (1 - e) * 0.35;
+      const yaw = Math.sin(elapsed * 0.45) * 0.55 + dragYaw;
+      const pitch = 0.16 + Math.sin(elapsed * 0.3) * 0.08;
+
+      const w = low.width;
+      const h = low.height;
+      lctx.fillStyle = "#09060b";
+      lctx.fillRect(0, 0, w, h);
+
+      // ฉากหลังดาว/ละอองบางๆ
+      for (let i = 0; i < 40; i++) {
+        const sx = ((i * 97 + elapsed * 12) % w);
+        const sy = ((i * 53 + Math.sin(elapsed + i) * 8) % h);
+        lctx.fillStyle = "rgba(255, 200, 225, 0.25)";
+        lctx.fillRect(sx, sy, 2, 2);
       }
-    });
 
-    // Click / tap burst particles
-    window.addEventListener('pointerdown', (e) => {
-      const count = 10;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const spd = 1.4 + Math.random() * 2.6;
-        bursts.push({
-          x: e.clientX,
-          y: e.clientY,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd - 1.2,
-          life: 1,
-          decay: 0.014 + Math.random() * 0.012,
-          text: i % 3 === 0 ? 'Love Pan' : '❤',
-          size: i % 3 === 0 ? 13 : 15 + Math.random() * 6
-        });
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const fov = Math.min(w, h) * 0.95;
+
+      const projected = [];
+      for (let i = 0; i < POINTS.length; i++) {
+        const p = POINTS[i];
+        const localE = Math.min(1, Math.max(0, (elapsed - (p.group === "lily" ? 0.5 : 0)) / 2.6));
+        const k = easeOutCubic(localE);
+
+        let x = p.ox * (1 - k) + p.x * k;
+        let y = p.oy * (1 - k) + p.y * k + Math.sin(elapsed * 2 + p.phase) * 2.2 * k;
+        let z = p.oz * (1 - k) + p.z * k;
+
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP + 360 * zoomCycle;
+
+        if (z2 <= 20) continue;
+        const scale = fov / z2;
+        const sx = w * 0.5 + x1 * scale;
+        const sy = h * 0.54 + y2 * scale;
+        projected.push({ sx, sy, z2, size: Math.max(1.5, p.size * scale * 0.55), color: p.color });
       }
-    });
 
-    // Precompute layered heart outline points
-    const heartText = 'Love Pan ';
-    const heartLayers = 4;
-    const heartPointsPerLayer = 68;
+      projected.sort((a, b) => b.z2 - a.z2);
+      for (let i = 0; i < projected.length; i++) {
+        const pt = projected[i];
+        lctx.fillStyle = pt.color;
+        lctx.fillRect(Math.floor(pt.sx), Math.floor(pt.sy), Math.ceil(pt.size), Math.ceil(pt.size));
+      }
 
-    function getHeartPoint(angle) {
-      const s = Math.sin(angle);
-      const x = 16 * s * s * s;
-      const y = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
-      return { x, y };
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(low, 0, 0, canvas.width, canvas.height);
+
+      requestAnimationFrame(render);
     }
 
-    // Precompute infinity (Lemniscate of Bernoulli) points
-    const infText = 'Love';
-    const infCount = 64;
-
-    function getInfinityPoint(angle) {
-      const denom = 1 + Math.sin(angle) * Math.sin(angle);
-      const x = Math.cos(angle) / denom;
-      const y = (Math.sin(angle) * Math.cos(angle)) / denom;
-      return { x, y };
-    }
-
-    function animate(now) {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      if (running) {
-        t += dt * speed;
-      }
-
-      // Soft black trail fade
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.fillRect(0, 0, width, height);
-
-      const cx = width / 2;
-      const baseScale = Math.min(width, height) / 48;
-
-      // Lub-dub heartbeat pulse (loops endlessly)
-      const beatPhase = (t * 1.15) % 1;
-      const pulse =
-        1 +
-        0.11 * Math.pow(Math.max(0, Math.sin(beatPhase * Math.PI * 2)), 4) +
-        0.06 * Math.pow(Math.max(0, Math.sin((beatPhase - 0.18) * Math.PI * 2)), 6);
-
-      // Center of Heart
-      const heartY = height * 0.40;
-
-      // Draw glowing red heart formed by "Love Pan"
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (let layer = 0; layer < heartLayers; layer++) {
-        const layerRatio = 1 - layer * 0.14;
-        const scale = baseScale * layerRatio * pulse;
-        const fontSize = Math.max(9, Math.min(15, baseScale * 1.05 * (1 - layer * 0.12)));
-        ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
-
-        for (let i = 0; i < heartPointsPerLayer; i++) {
-          const angle = (i / heartPointsPerLayer) * Math.PI * 2 + t * (layer % 2 === 0 ? 0.35 : -0.25);
-          const p = getHeartPoint(angle);
-          const px = cx + p.x * scale;
-          const py = heartY + p.y * scale;
-
-          // Shimmering wave traveling around the heart
-          const wave = 0.5 + 0.5 * Math.sin(i * 0.35 - t * 4.5 + layer * 1.2);
-          const ch = heartText[(i + Math.floor(t * 2)) % heartText.length];
-
-          if (ch === ' ') continue;
-
-          const r = 255;
-          const g = Math.floor(20 + wave * 90 + (layer === 0 ? 45 : 0));
-          const b = Math.floor(45 + wave * 95);
-          const alpha = (0.35 + wave * 0.65) * (1 - layer * 0.18);
-
-          ctx.shadowBlur = wave > 0.75 ? 16 : 6;
-          ctx.shadowColor = `rgba(255, 30, 65, ${alpha})`;
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          ctx.fillText(ch, px, py);
-        }
-      }
-
-      // Draw subtle glowing title inside the heart
-      const centerFont = Math.max(18, Math.min(34, baseScale * 2.5 * pulse));
-      ctx.font = `bold ${centerFont}px 'Courier New', monospace`;
-      ctx.shadowBlur = 22;
-      ctx.shadowColor = 'rgba(255, 40, 80, 0.9)';
-      ctx.fillStyle = `rgba(255, 225, 232, ${0.8 + 0.2 * Math.sin(t * 4)})`;
-      ctx.fillText('Love Pan', cx, heartY + baseScale * 0.6);
-
-      // Draw glowing Infinity symbol (∞) formed by "Love" below the heart
-      const infY = height * 0.76;
-      const infScaleX = Math.min(width * 0.36, baseScale * 17.5);
-      const infScaleY = Math.min(height * 0.16, baseScale * 13);
-      const infFont = Math.max(11, Math.min(18, baseScale * 1.35));
-      ctx.font = `bold ${infFont}px 'Courier New', monospace`;
-
-      for (let i = 0; i < infCount; i++) {
-        const angle = (i / infCount) * Math.PI * 2;
-        const p = getInfinityPoint(angle);
-        const px = cx + p.x * infScaleX;
-        const py = infY + p.y * infScaleY;
-
-        // Two bright energy lights cycling endlessly around the infinity loop
-        const d1 = Math.abs(Math.sin((angle - t * 2.2) / 2));
-        const d2 = Math.abs(Math.sin((angle + t * 2.2) / 2));
-        const glow = Math.pow(1 - Math.min(d1, d2), 6);
-
-        const r = 255;
-        const g = Math.floor(40 + glow * 215);
-        const b = Math.floor(80 + glow * 175);
-        const alpha = 0.28 + glow * 0.72;
-
-        ctx.shadowBlur = glow > 0.4 ? 18 : 6;
-        ctx.shadowColor = glow > 0.5 ? '#ffccd5' : '#ff2a4b';
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-
-        const ch = infText[i % infText.length];
-        ctx.fillText(ch, px, py);
-      }
-
-      // Draw interactive burst particles
-      ctx.shadowBlur = 12;
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const pt = bursts[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.04;
-        pt.life -= pt.decay;
-
-        if (pt.life <= 0) {
-          bursts.splice(i, 1);
-          continue;
-        }
-
-        ctx.font = `bold ${pt.size}px system-ui, sans-serif`;
-        ctx.shadowColor = `rgba(255, 42, 75, ${pt.life})`;
-        ctx.fillStyle = `rgba(255, 190, 205, ${pt.life})`;
-        ctx.fillText(pt.text, pt.x, pt.y);
-      }
-
-      ctx.shadowBlur = 0;
-      requestAnimationFrame(animate);
-    }
-
-    // Initial clear
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, width, height);
-    requestAnimationFrame(animate);
+    requestAnimationFrame(render);
   </script>
 </body>
 </html>
