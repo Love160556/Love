@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Pan ❤️ Infinity</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #000000;
+      color: #ff2a4b;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(20, 0, 6, 0.72);
+      border: 1px solid rgba(255, 60, 90, 0.35);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      z-index: 10;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      color: #ffd6de;
+    }
+
+    .controls button {
+      background: rgba(255, 42, 75, 0.22);
+      color: #fff;
+      border: 1px solid rgba(255, 80, 110, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .controls button:hover {
+      background: rgba(255, 42, 75, 0.45);
+    }
+
+    .controls input[type="range"] {
+      width: 90px;
+      accent-color: #ff2a4b;
+      cursor: pointer;
+    }
+
+    .hint {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: rgba(255, 180, 195, 0.65);
+      letter-spacing: 0.5px;
+      z-index: 10;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="hint">แตะหน้าจอเพื่อปล่อยหัวใจ ❤️</div>
+  <canvas id="c"></canvas>
+
+  <div class="controls" onclick="event.stopPropagation()">
+    <button id="toggleBtn">หยุดชั่วคราว</button>
+    <label style="display:flex;align-items:center;gap:6px;">
+      ความเร็ว
+      <input id="speedRange" type="range" min="0.4" max="2.5" step="0.1" value="1" />
+    </label>
+    <button id="fsBtn">เต็มจอ</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const speedRange = document.getElementById('speedRange');
+    const fsBtn = document.getElementById('fsBtn');
+
+    let width = 0, height = 0, dpr = 1;
+    let running = true;
+    let speed = 1;
+    let t = 0;
+    let lastTime = performance.now();
+
+    const bursts = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    toggleBtn.addEventListener('click', () => {
+      running = !running;
+      toggleBtn.textContent = running ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+    });
+
+    speedRange.addEventListener('input', (e) => {
+      speed = parseFloat(e.target.value);
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Click / tap burst particles
+    window.addEventListener('pointerdown', (e) => {
+      const count = 10;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 1.4 + Math.random() * 2.6;
+        bursts.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 1.2,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          text: i % 3 === 0 ? 'Love Pan' : '❤',
+          size: i % 3 === 0 ? 13 : 15 + Math.random() * 6
+        });
+      }
+    });
+
+    // Precompute layered heart outline points
+    const heartText = 'Love Pan ';
+    const heartLayers = 4;
+    const heartPointsPerLayer = 68;
+
+    function getHeartPoint(angle) {
+      const s = Math.sin(angle);
+      const x = 16 * s * s * s;
+      const y = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+      return { x, y };
+    }
+
+    // Precompute infinity (Lemniscate of Bernoulli) points
+    const infText = 'Love';
+    const infCount = 64;
+
+    function getInfinityPoint(angle) {
+      const denom = 1 + Math.sin(angle) * Math.sin(angle);
+      const x = Math.cos(angle) / denom;
+      const y = (Math.sin(angle) * Math.cos(angle)) / denom;
+      return { x, y };
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (running) {
+        t += dt * speed;
+      }
+
+      // Soft black trail fade
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.fillRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const baseScale = Math.min(width, height) / 48;
+
+      // Lub-dub heartbeat pulse (loops endlessly)
+      const beatPhase = (t * 1.15) % 1;
+      const pulse =
+        1 +
+        0.11 * Math.pow(Math.max(0, Math.sin(beatPhase * Math.PI * 2)), 4) +
+        0.06 * Math.pow(Math.max(0, Math.sin((beatPhase - 0.18) * Math.PI * 2)), 6);
+
+      // Center of Heart
+      const heartY = height * 0.40;
+
+      // Draw glowing red heart formed by "Love Pan"
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let layer = 0; layer < heartLayers; layer++) {
+        const layerRatio = 1 - layer * 0.14;
+        const scale = baseScale * layerRatio * pulse;
+        const fontSize = Math.max(9, Math.min(15, baseScale * 1.05 * (1 - layer * 0.12)));
+        ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
+
+        for (let i = 0; i < heartPointsPerLayer; i++) {
+          const angle = (i / heartPointsPerLayer) * Math.PI * 2 + t * (layer % 2 === 0 ? 0.35 : -0.25);
+          const p = getHeartPoint(angle);
+          const px = cx + p.x * scale;
+          const py = heartY + p.y * scale;
+
+          // Shimmering wave traveling around the heart
+          const wave = 0.5 + 0.5 * Math.sin(i * 0.35 - t * 4.5 + layer * 1.2);
+          const ch = heartText[(i + Math.floor(t * 2)) % heartText.length];
+
+          if (ch === ' ') continue;
+
+          const r = 255;
+          const g = Math.floor(20 + wave * 90 + (layer === 0 ? 45 : 0));
+          const b = Math.floor(45 + wave * 95);
+          const alpha = (0.35 + wave * 0.65) * (1 - layer * 0.18);
+
+          ctx.shadowBlur = wave > 0.75 ? 16 : 6;
+          ctx.shadowColor = `rgba(255, 30, 65, ${alpha})`;
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          ctx.fillText(ch, px, py);
+        }
+      }
+
+      // Draw subtle glowing title inside the heart
+      const centerFont = Math.max(18, Math.min(34, baseScale * 2.5 * pulse));
+      ctx.font = `bold ${centerFont}px 'Courier New', monospace`;
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = 'rgba(255, 40, 80, 0.9)';
+      ctx.fillStyle = `rgba(255, 225, 232, ${0.8 + 0.2 * Math.sin(t * 4)})`;
+      ctx.fillText('Love Pan', cx, heartY + baseScale * 0.6);
+
+      // Draw glowing Infinity symbol (∞) formed by "Love" below the heart
+      const infY = height * 0.76;
+      const infScaleX = Math.min(width * 0.36, baseScale * 17.5);
+      const infScaleY = Math.min(height * 0.16, baseScale * 13);
+      const infFont = Math.max(11, Math.min(18, baseScale * 1.35));
+      ctx.font = `bold ${infFont}px 'Courier New', monospace`;
+
+      for (let i = 0; i < infCount; i++) {
+        const angle = (i / infCount) * Math.PI * 2;
+        const p = getInfinityPoint(angle);
+        const px = cx + p.x * infScaleX;
+        const py = infY + p.y * infScaleY;
+
+        // Two bright energy lights cycling endlessly around the infinity loop
+        const d1 = Math.abs(Math.sin((angle - t * 2.2) / 2));
+        const d2 = Math.abs(Math.sin((angle + t * 2.2) / 2));
+        const glow = Math.pow(1 - Math.min(d1, d2), 6);
+
+        const r = 255;
+        const g = Math.floor(40 + glow * 215);
+        const b = Math.floor(80 + glow * 175);
+        const alpha = 0.28 + glow * 0.72;
+
+        ctx.shadowBlur = glow > 0.4 ? 18 : 6;
+        ctx.shadowColor = glow > 0.5 ? '#ffccd5' : '#ff2a4b';
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
+        const ch = infText[i % infText.length];
+        ctx.fillText(ch, px, py);
+      }
+
+      // Draw interactive burst particles
+      ctx.shadowBlur = 12;
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const pt = bursts[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.04;
+        pt.life -= pt.decay;
+
+        if (pt.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+
+        ctx.font = `bold ${pt.size}px system-ui, sans-serif`;
+        ctx.shadowColor = `rgba(255, 42, 75, ${pt.life})`;
+        ctx.fillStyle = `rgba(255, 190, 205, ${pt.life})`;
+        ctx.fillText(pt.text, pt.x, pt.y);
+      }
+
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(animate);
+    }
+
+    // Initial clear
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, width, height);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
