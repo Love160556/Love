@@ -1,311 +1,748 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas ASCII Cat — Festive Edition</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 50% 42%, #13111c 0%, #07060b 65%, #030305 100%);
-      color: #f4f5f7;
-      overflow: hidden;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    .wrap {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-    }
-    pre {
-      line-height: 0.96;
-      letter-spacing: 0.015em;
-      font-size: clamp(5px, 1.38vw, 12px);
-      white-space: pre;
-      user-select: none;
-    }
-    .hud {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(16, 15, 24, 0.86);
-      border: 1px solid rgba(255, 215, 225, 0.2);
-      backdrop-filter: blur(8px);
-      z-index: 10;
-    }
-    button {
-      background: rgba(255, 82, 108, 0.24);
-      color: #fff5f7;
-      border: 1px solid rgba(255, 175, 190, 0.42);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.97); }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 1st Anniversary 💙 เค้า & เธอ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Mali for cute, clean Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Tone.js for gentle romantic chimes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* Custom Fonts & Base Styles */
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #09152b 0%, #102a52 45%, #1d4e89 100%);
+            color: #f0f7ff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-handwriting {
+            font-family: 'Mali', cursive;
+        }
+
+        /* Glassmorphism Card Effect */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(186, 230, 253, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(3, 15, 38, 0.45);
+        }
+
+        .glass-card-inner {
+            background: rgba(15, 39, 77, 0.55);
+            border: 1px solid rgba(125, 211, 252, 0.2);
+        }
+
+        /* Floating & Glowing Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.4), 0 0 30px rgba(56, 189, 248, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(125, 211, 252, 0.8), 0 0 50px rgba(56, 189, 248, 0.4); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.18); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+            60% { transform: scale(1); }
+        }
+
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: pulseGlow 3s infinite;
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat 2.2s infinite;
+        }
+
+        /* 3D Flip Card Effect for Milestone Cards */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Floating Pop-up Text Animation when tapping "Send Love" */
+        @keyframes floatUpFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(0.8);
+            }
+            60% {
+                opacity: 1;
+                transform: translate(-50%, -65px) scale(1.1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -110px) scale(1);
+            }
+        }
+
+        .floating-love-toast {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUpFade 1.8s ease-out forwards;
+            text-shadow: 0 2px 10px rgba(14, 165, 233, 0.8);
+        }
+
+        /* Cute White Cat Animations (Bottom Section) */
+        .cat-tail {
+            transform-origin: 186px 128px;
+            animation: catTailWag 2.8s ease-in-out infinite;
+        }
+        @keyframes catTailWag {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(12deg); }
+        }
+
+        .cat-ear-l {
+            transform-origin: 106px 68px;
+            animation: catEarTwitchL 5.5s ease-in-out infinite;
+        }
+        .cat-ear-r {
+            transform-origin: 162px 68px;
+            animation: catEarTwitchR 6.3s ease-in-out infinite;
+        }
+        @keyframes catEarTwitchL {
+            0%, 90%, 100% { transform: rotate(0deg); }
+            94% { transform: rotate(-7deg); }
+        }
+        @keyframes catEarTwitchR {
+            0%, 86%, 100% { transform: rotate(0deg); }
+            91% { transform: rotate(7deg); }
+        }
+
+        .cat-eyelid {
+            transform-origin: center;
+            animation: catBlink 4.2s infinite;
+        }
+        @keyframes catBlink {
+            0%, 46%, 50%, 100% { transform: scaleY(0); }
+            48% { transform: scaleY(1); }
+        }
+
+        .cat-paw-wave {
+            transform-origin: 168px 118px;
+            animation: catWave 1.3s ease-in-out infinite alternate;
+        }
+        @keyframes catWave {
+            0% { transform: rotate(0deg) translateY(0); }
+            100% { transform: rotate(-22deg) translateY(-6px); }
+        }
+
+        .cat-heart {
+            animation: catHeartFloat 2.4s ease-out infinite;
+            opacity: 0;
+        }
+        .cat-heart.h2 { animation-delay: 0.8s; }
+        .cat-heart.h3 { animation-delay: 1.6s; }
+        @keyframes catHeartFloat {
+            0% { transform: translateY(6px) scale(0.75); opacity: 0; }
+            25% { opacity: 0.95; }
+            100% { transform: translateY(-34px) scale(1.15); opacity: 0; }
+        }
+
+        /* Smooth Fade Transitions */
+        .fade-transition {
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09152b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 9999px;
+        }
+    </style>
 </head>
-<body>
-  <div class="wrap"><pre id="art"></pre></div>
-  <div class="hud">
-    <button id="replayBtn">เล่นซ้ำ</button>
-    <button id="glowBtn">แสงไฟ: เปิด</button>
-    <button id="snowBtn">หิมะ: เปิด</button>
-  </div>
+<body class="relative selection:bg-sky-400 selection:text-slate-900">
 
-  <script>
-    const W = 116;
-    const H = 68;
-    const artEl = document.getElementById("art");
-    let startTime = performance.now();
-    let glowOn = true;
-    let snowOn = true;
+    <!-- Background Interactive Particle Canvas (Stars & Blue Hearts) -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-    const DENSE = "@#%WM&8B0Q$#*+=:-.";
-    const cells = [];
-    const outlinePoints = [];
+    <!-- Sound Toggle Button (Top Right) -->
+    <button id="soundToggleBtn" onclick="toggleSound()" aria-label="เปิดหรือปิดเสียงดนตรี"
+        class="fixed top-4 right-4 z-40 glass-panel p-3 rounded-full text-sky-200 hover:text-white hover:bg-sky-500/20 transition active:scale-95 flex items-center gap-1.5 text-xs">
+        <span id="soundIcon">🔇</span>
+        <span class="hidden sm:inline" id="soundLabel">เสียงเพลง: ปิด</span>
+    </button>
 
-    function hash2(x, y) {
-      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
-      n = (n ^ (n >>> 13)) * 1274126177;
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-    }
+    <!-- =====================================================================
+         SCREEN 1: OPENING ENVELOPE / INVITATION SCREEN
+    ====================================================================== -->
+    <main id="introScreen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10 text-center fade-transition">
+        <div class="max-w-md w-full glass-panel rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+            <!-- Decorative subtle glow blobs -->
+            <div class="absolute -top-16 -left-16 w-40 h-40 bg-sky-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -right-16 w-40 h-40 bg-blue-500/20 rounded-full blur-2xl pointer-events-none"></div>
 
-    // 1) สร้างฉากหลัง หน้าต่างตึก ต้นคริสต์มาส ตัวแมว โบว์แดง และสายไฟ
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const r = hash2(x, y);
+            <!-- Glowing Floating Envelope / Heart Icon -->
+            <div class="mb-6 flex justify-center">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-sky-500/30 to-blue-300/30 border border-sky-300/40 flex items-center justify-center animate-float animate-glow">
+                    <svg class="w-12 h-12 text-sky-300 drop-shadow-[0_0_8px_rgba(125,211,252,0.8)]" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/>
+                    </svg>
+                </div>
+            </div>
 
-        // หน้าต่างตึกด้านซ้าย (โทนอุ่นตัดกับพื้นหลัง)
-        const winBox =
-          (x >= 4 && x <= 30 && y >= 7 && y <= 31) ||
-          (x >= 4 && x <= 30 && y >= 34 && y <= 58);
-        if (winBox) {
-          const paneX = (x - 4) % 7 === 0;
-          const paneY = (y - 7) % 8 === 0 || y === 31 || y === 34;
-          const lit = r > 0.68;
-          const ch = paneX || paneY ? "|" : lit ? "#" : (r > 0.35 ? ":" : ".");
-          const col = paneX || paneY ? "#7c89a6" : lit ? "#ffd88a" : "#242e44";
-          cells.push({ x, y, ch, col, layer: "bg", order: 0.24 + (y / H) * 0.24, kind: "win" });
+            <!-- Badge -->
+            <span class="inline-block px-4 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-medium tracking-wider mb-4">
+                1ST ANNIVERSARY • 365 DAYS
+            </span>
+
+            <!-- Headline -->
+            <h1 class="font-handwriting text-2xl sm:text-3xl font-bold text-white leading-snug mb-3">
+                ถึงเธอ... ในวันครบรอบ 1 ปีของเรา 💙
+            </h1>
+
+            <p class="text-sky-100/80 text-sm sm:text-base font-light leading-relaxed mb-8">
+                มีข้อความพิเศษจากใจเค้า ฝากไว้ในการ์ดใบนี้<br>
+                ลองกดเปิดดูนะ...
+            </p>
+
+            <!-- Interactive Open Button -->
+            <button onclick="openAnniversaryCard()"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 hover:from-sky-300 hover:to-blue-400 text-white font-semibold text-base sm:text-lg shadow-lg shadow-sky-500/30 transform transition duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                <span>แตะเพื่อเปิดการ์ด</span>
+                <span class="text-xl animate-heartbeat">💌</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         SCREEN 2: MAIN INTERACTIVE ANNIVERSARY CARD
+    ====================================================================== -->
+    <section id="mainCardScreen" class="hidden opacity-0 relative z-10 max-w-xl mx-auto px-4 sm:px-6 py-10 pb-20 space-y-8 fade-transition">
+
+        <!-- Header Banner -->
+        <header class="text-center space-y-2 pt-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel text-sky-200 text-xs font-medium">
+                <span>✨</span>
+                <span>Happy 1st Anniversary</span>
+                <span>✨</span>
+            </div>
+            <h1 class="font-handwriting text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-white to-sky-300 pt-1">
+                สุขสันต์วันครบรอบ 1 ปีนะเธอ
+            </h1>
+            <p class="text-sky-200/80 text-sm">
+                ขอบคุณที่เดินทางข้างๆ เค้ามาตลอด 365 วัน 💙
+            </p>
+        </header>
+
+        <!-- Section 1: 365-Day Interactive Flip Milestone Cards -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-medium text-sky-200 flex items-center gap-1.5">
+                    <span>🌌</span> 1 ปีที่ผ่านมามีอะไรบ้าง?
+                </h2>
+                <span class="text-xs text-sky-300/70 animate-pulse">(แตะที่การ์ดเพื่อพลิกดู)</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <!-- Card 1: 365 Days -->
+                <div class="flip-card h-36 sm:h-44" onclick="toggleFlip(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-panel p-4 flex flex-col items-center justify-center text-center">
+                            <span class="text-2xl mb-1">🗓️</span>
+                            <div class="text-2xl sm:text-3xl font-bold text-sky-300">365</div>
+                            <div class="text-xs text-sky-100/90 mt-1">วันที่เรารักกัน</div>
+                            <span class="text-[10px] text-sky-300/60 mt-2">แตะเพื่ออ่านความในใจ</span>
+                        </div>
+                        <div class="flip-card-back glass-card-inner p-4 flex flex-col items-center justify-center text-center border border-sky-400/50">
+                            <p class="text-xs sm:text-sm text-sky-100 leading-relaxed font-light">
+                                "ทุกๆ วันตลอด 1 ปีที่ผ่านมา เธอคือเรื่องราวที่ดีที่สุดในชีวิตเค้าเลยนะ"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: 8,760 Hours -->
+                <div class="flip-card h-36 sm:h-44" onclick="toggleFlip(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-panel p-4 flex flex-col items-center justify-center text-center">
+                            <span class="text-2xl mb-1">⏳</span>
+                            <div class="text-2xl sm:text-3xl font-bold text-sky-300">8,760</div>
+                            <div class="text-xs text-sky-100/90 mt-1">ชั่วโมงที่มีเธอข้างๆ</div>
+                            <span class="text-[10px] text-sky-300/60 mt-2">แตะเพื่ออ่านความในใจ</span>
+                        </div>
+                        <div class="flip-card-back glass-card-inner p-4 flex flex-col items-center justify-center text-center border border-sky-400/50">
+                            <p class="text-xs sm:text-sm text-sky-100 leading-relaxed font-light">
+                                "ไม่ว่าจะวันที่เหนื่อยหรือวันที่ยิ้ม แค่หันมาเจอเธอ เค้าก็หายเหนื่อยแล้ว"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Countless Memories -->
+                <div class="flip-card h-36 sm:h-44" onclick="toggleFlip(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-panel p-4 flex flex-col items-center justify-center text-center">
+                            <span class="text-2xl mb-1">☁️</span>
+                            <div class="text-2xl sm:text-3xl font-bold text-sky-300">∞</div>
+                            <div class="text-xs text-sky-100/90 mt-1">ความทรงจำแสนพิเศษ</div>
+                            <span class="text-[10px] text-sky-300/60 mt-2">แตะเพื่ออ่านความในใจ</span>
+                        </div>
+                        <div class="flip-card-back glass-card-inner p-4 flex flex-col items-center justify-center text-center border border-sky-400/50">
+                            <p class="text-xs sm:text-sm text-sky-100 leading-relaxed font-light">
+                                "จากนี้ไป เค้ารอสร้างความทรงจำดีๆ กับเธอไปอีกหลายๆ ปีเลยนะ"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Heartfelt Anniversary Letter -->
+        <article class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="flex items-center gap-2 text-sky-300 mb-4">
+                <span class="text-lg">💙</span>
+                <span class="font-handwriting text-lg font-semibold">จดหมายจากใจเค้า ถึงเธอ</span>
+                <div class="flex-1 h-px bg-gradient-to-r from-sky-300/40 to-transparent"></div>
+            </div>
+
+            <div class="space-y-4 text-sky-50/95 text-sm sm:text-base font-light leading-relaxed">
+                <p>
+                    เผลอแป๊บเดียว เราก็คบกันครบ <span class="text-sky-300 font-medium">1 ปีเต็ม</span> แล้วนะเธอ...
+                </p>
+                <p>
+                    ขอบคุณเธอมากๆ เลยนะที่เข้ามาเป็นความสุข เป็นรอยยิ้ม และเป็นพื้นที่ปลอดภัยให้เค้าเสมอมา ตลอด 1 ปีที่ผ่านมา เราอาจจะมีทั้งวันที่หัวเราะด้วยกัน วันที่งอแงใส่กัน หรือวันที่เหนื่อยจากเรื่องต่างๆ แต่ขอบคุณเธอที่ไม่เคยปล่อยมือเค้าไปไหน และคอยอยู่ข้างๆ รับฟังเค้ามาตลอด
+                </p>
+                <p>
+                    การมีเธออยู่ในชีวิต ทำให้ทุกวันธรรมดาของเค้ากลายเป็นวันที่พิเศษขึ้นมากจริงๆ เค้าสัญญาว่าจะคอยดูแลเธอให้ดีขึ้นในทุกๆ วัน ใจเย็นกับเธอให้มากขึ้น และรักเธอให้มากขึ้นในทุกๆ ปีต่อจากนี้นะ
+                </p>
+                <p class="pt-2 font-handwriting text-lg sm:text-xl text-sky-200 font-semibold text-right">
+                    รักเธอนะ 💙
+                </p>
+            </div>
+        </article>
+
+        <!-- Section 3: Interactive "Send Love" Action Area -->
+        <div class="glass-panel rounded-3xl p-6 text-center space-y-4">
+            <p class="text-xs sm:text-sm text-sky-200/90">
+                ถ้าอ่านจบแล้ว กดปุ่มข้างล่างเพื่อส่งหัวใจให้เค้าหน่อยนะ 👇
+            </p>
+
+            <div class="flex flex-col items-center gap-3">
+                <button id="sendLoveBtn" onclick="triggerLoveBurst(event)"
+                    class="group relative inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-semibold text-base shadow-lg shadow-sky-500/35 transition-all duration-200 active:scale-90 cursor-pointer">
+                    <span class="text-xl group-hover:scale-125 transition-transform">💙</span>
+                    <span>ส่งความรักให้เค้า</span>
+                </button>
+
+                <!-- Love Counter Pill -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-950/60 border border-sky-400/25 text-xs text-sky-200">
+                    <span>ส่งความรักไปแล้ว:</span>
+                    <span id="loveCountDisplay" class="font-bold text-sky-300 text-sm">0</span>
+                    <span>ดวง</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Cute White Cat Sitting at the Bottom -->
+        <div class="flex flex-col items-center pt-1">
+            <div onclick="petWhiteCat(event)" role="button" tabindex="0" aria-label="แตะน้องแมวสีขาวเพื่อส่งหัวใจ"
+                class="cursor-pointer select-none transition transform active:scale-95">
+                <svg class="w-60 h-36 overflow-visible drop-shadow-[0_10px_22px_rgba(125,211,252,0.28)]" viewBox="0 0 260 155">
+                    <!-- Floating hearts above cat -->
+                    <g id="catHearts">
+                        <path class="cat-heart" d="M130 22c-3.5-6-13-6-15.5 1-2.5 6 5.5 12 15.5 20 10-8 18-14 15.5-20-2.5-7-12-7-15.5-1z" fill="#7dd3fc"/>
+                        <path class="cat-heart h2" d="M192 42c-2.8-4.8-10-4.8-12 0.8-2 4.8 4.2 9.5 12 15.8 7.8-6.3 14-11 12-15.8-2-5.6-9.2-5.6-12-0.8z" fill="#bae6fd"/>
+                        <path class="cat-heart h3" d="M74 44c-2.8-4.8-10-4.8-12 0.8-2 4.8 4.2 9.5 12 15.8 7.8-6.3 14-11 12-15.8-2-5.6-9.2-5.6-12-0.8z" fill="#38bdf8"/>
+                    </g>
+
+                    <!-- Shadow -->
+                    <ellipse cx="132" cy="142" rx="64" ry="8" fill="rgba(3, 15, 38, 0.45)"/>
+
+                    <!-- Tail -->
+                    <path class="cat-tail" d="M178 126c24 2 40-13 38-31-1-12-11-18-19-14-6 3-5 11 2 14 5 2 10-2 10-6"
+                          fill="none" stroke="#f0f9ff" stroke-width="12" stroke-linecap="round"/>
+
+                    <!-- Body -->
+                    <path d="M88 136c0-28 15-48 44-48s44 20 44 48z" fill="#ffffff"/>
+                    <ellipse cx="132" cy="118" rx="19" ry="15" fill="#e0f2fe" opacity="0.7"/>
+
+                    <!-- Left Paw -->
+                    <ellipse cx="109" cy="136" rx="13" ry="7.5" fill="#f0f9ff"/>
+
+                    <!-- Right Paw (Waving) -->
+                    <g class="cat-paw-wave">
+                        <ellipse cx="166" cy="115" rx="11.5" ry="13.5" fill="#ffffff"/>
+                        <circle cx="166" cy="117" r="4.5" fill="#bae6fd"/>
+                    </g>
+
+                    <!-- Ears -->
+                    <g class="cat-ear-l">
+                        <path d="M96 68l5-34 25 20z" fill="#ffffff"/>
+                        <path d="M104 62l3-19 14 11z" fill="#bae6fd"/>
+                    </g>
+                    <g class="cat-ear-r">
+                        <path d="M168 68l-5-34-25 20z" fill="#ffffff"/>
+                        <path d="M160 62l-3-19-14 11z" fill="#bae6fd"/>
+                    </g>
+
+                    <!-- Head -->
+                    <ellipse cx="132" cy="76" rx="43" ry="34" fill="#ffffff"/>
+
+                    <!-- Cheeks -->
+                    <ellipse cx="103" cy="83" rx="8" ry="4.8" fill="#7dd3fc" opacity="0.55"/>
+                    <ellipse cx="161" cy="83" rx="8" ry="4.8" fill="#7dd3fc" opacity="0.55"/>
+
+                    <!-- Eyes -->
+                    <circle cx="114" cy="76" r="6.8" fill="#0f274d"/>
+                    <circle cx="150" cy="76" r="6.8" fill="#0f274d"/>
+                    <circle cx="111.8" cy="73.8" r="2.5" fill="#ffffff"/>
+                    <circle cx="147.8" cy="73.8" r="2.5" fill="#ffffff"/>
+
+                    <!-- Blinking Eyelids -->
+                    <g class="cat-eyelid">
+                        <rect x="106" y="69" width="16" height="14" rx="7" fill="#ffffff"/>
+                        <rect x="142" y="69" width="16" height="14" rx="7" fill="#ffffff"/>
+                        <path d="M108 76q6 3.5 12 0M144 76q6 3.5 12 0" fill="none" stroke="#0f274d" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Nose & Mouth -->
+                    <path d="M128.5 82.5h7l-3.5 4.5z" fill="#38bdf8"/>
+                    <path d="M123 89.5q4.5 5 9 0q4.5 5 9 0" fill="none" stroke="#1e3a5f" stroke-width="2.2" stroke-linecap="round"/>
+
+                    <!-- Whiskers -->
+                    <path d="M89 78l-14-3M89 84l-15 2.5M175 78l14-3M175 84l15 2.5"
+                          fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+
+                    <!-- Blue Ribbon -->
+                    <path d="M123 103l9 4.5 9-4.5-9 9z" fill="#38bdf8"/>
+                    <circle cx="132" cy="107.5" r="3" fill="#e0f2fe"/>
+                </svg>
+            </div>
+            <p class="text-[11px] text-sky-200/70 -mt-1">แตะน้องแมวสีขาวเพื่อส่งหัวใจเพิ่มได้นะ 🐾</p>
+        </div>
+
+        <!-- Subtle Footer -->
+        <footer class="text-center text-xs text-sky-300/50 pt-1">
+            Made with 💙 for our 1st Anniversary
+        </footer>
+    </section>
+
+    <script>
+        /* =====================================================================
+           1. BACKGROUND PARTICLE ANIMATION (Floating Stars & Soft Blue Hearts)
+        ====================================================================== */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let burstParticles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawHeart(ctx, x, y, size, color, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(x, y + topCurveHeight);
+            ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+            ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
+            ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+            ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
         }
 
-        // ต้นคริสต์มาสด้านขวา + ดาวยอดไม้
-        const treeCX = 94;
-        if (y === 4 && x === treeCX) {
-          cells.push({ x, y, ch: "★", col: "#ffe680", layer: "star", order: 0.42, kind: "bulb" });
+        class AmbientParticle {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 20;
+                this.size = Math.random() * 10 + 4;
+                this.speedY = Math.random() * 0.6 + 0.2;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.alpha = Math.random() * 0.45 + 0.15;
+                this.isHeart = Math.random() > 0.65;
+                const colors = ['#7dd3fc', '#38bdf8', '#bae6fd', '#e0f2fe', '#60a5fa'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.twinkleSpeed = Math.random() * 0.02 + 0.005;
+                this.twinklePhase = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                this.twinklePhase += this.twinkleSpeed;
+                if (this.y < -25) {
+                    this.reset(false);
+                }
+            }
+            draw() {
+                const currentAlpha = Math.max(0.05, this.alpha + Math.sin(this.twinklePhase) * 0.15);
+                if (this.isHeart) {
+                    drawHeart(ctx, this.x, this.y, this.size * 1.3, this.color, currentAlpha);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = currentAlpha;
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
         }
-        if (y >= 6 && y <= 60) {
-          const halfW = Math.min(22, Math.floor((y - 5) * 0.45));
-          if (Math.abs(x - treeCX) <= halfW) {
-            const isRed = (x + y * 3) % 17 === 0;
-            const isGold = (x * 5 + y) % 23 === 0;
-            const isIce = (x * 7 + y * 2) % 31 === 0;
-            const ch = isRed ? "O" : isGold ? "*" : isIce ? "+" : DENSE[Math.min(DENSE.length - 1, Math.floor(r * 10))];
-            const col = isRed
-              ? "#ff475c"
-              : isGold
-                ? "#ffd466"
-                : isIce
-                  ? "#7ce8ff"
-                  : (y % 4 === 0 ? "#59b868" : "#28663b");
-            cells.push({
-              x, y, ch, col, layer: "tree",
-              order: 0.22 + (y / H) * 0.3,
-              kind: (isRed || isGold || isIce) ? "bulb" : "leaf"
+
+        class BurstHeart {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 5 + 2;
+                this.vx = Math.cos(angle) * velocity;
+                this.vy = Math.sin(angle) * velocity - 2.5;
+                this.size = Math.random() * 14 + 10;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.018 + 0.012;
+                const colors = ['#38bdf8', '#7dd3fc', '#bae6fd', '#ffffff', '#60a5fa'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.08;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                if (this.alpha <= 0) return;
+                drawHeart(ctx, this.x, this.y, this.size, this.color, this.alpha);
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(45, Math.floor(window.innerWidth / 12));
+            for (let i = 0; i < count; i++) {
+                particles.push(new AmbientParticle());
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
             });
-          }
-        }
-
-        // ตัวแมวลายสลิด + หูแหลม
-        const bodyEllipse = ((x - 58) / 23) ** 2 + ((y - 46) / 20) ** 2 <= 1 && y >= 28;
-        const headEllipse = ((x - 58) / 19) ** 2 + ((y - 31) / 13) ** 2 <= 1;
-        const earL = y >= 13 && y <= 25 && Math.abs(x - 44) <= (y - 12) * 0.68;
-        const earR = y >= 13 && y <= 25 && Math.abs(x - 72) <= (y - 12) * 0.68;
-        const inCat = bodyEllipse || headEllipse || earL || earR;
-
-        if (inCat) {
-          const stripe = (Math.abs(x - 58) > 4 && y % 3 === 0) || ((earL || earR) && y % 2 === 0);
-          const edge =
-            ((x - 58) / 23) ** 2 + ((y - 46) / 20) ** 2 > 0.86 ||
-            ((x - 58) / 19) ** 2 + ((y - 31) / 13) ** 2 > 0.84;
-
-          if (edge) outlinePoints.push({ x, y });
-
-          const ch = DENSE[Math.floor(r * 7)];
-          let col = stripe ? "#646975" : "#e1e5ed";
-          if (y > 38 && Math.abs(x - 58) < 9 && r > 0.45) col = "#f7f8fb";
-          cells.push({ x, y, ch, col, layer: "cat", order: 0.14 + (y / H) * 0.25, kind: "cat" });
-
-          // โบว์แดงใต้คาง
-          const inBow = y >= 40 && y <= 46 && Math.abs(x - 58) <= 7;
-          if (inBow) {
-            const tail = y >= 44 && Math.abs(x - 58) <= 4;
-            if (!tail || y <= 46) {
-              cells.push({
-                x, y,
-                ch: x === 58 ? "@" : (y === 42 ? "#" : "*"),
-                col: y === 42 ? "#ff2a48" : "#d91e3a",
-                layer: "bow",
-                order: 0.28,
-                kind: "bow"
-              });
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                burstParticles[i].update();
+                burstParticles[i].draw();
+                if (burstParticles[i].alpha <= 0) {
+                    burstParticles.splice(i, 1);
+                }
             }
-          }
+            requestAnimationFrame(animateCanvas);
         }
-      }
-    }
 
-    // สายไฟประดับรอบตัวแมว
-    for (let x = 35; x <= 82; x++) {
-      const y = Math.round(54 + Math.sin(x * 0.24) * 3.2);
-      const isBulb = x % 4 === 0;
-      const palette = ["#ff5c77", "#ffd166", "#5ce1e6", "#9bf6ff"];
-      cells.push({
-        x, y,
-        ch: isBulb ? "o" : "~",
-        col: isBulb ? palette[(x / 4) % palette.length] : "#487354",
-        layer: "lights",
-        order: 0.34,
-        kind: isBulb ? "bulb" : "wire"
-      });
-    }
+        window.onload = function() {
+            initParticles();
+            animateCanvas();
+        };
 
-    function drawEyes(grid, mode) {
-      const centers = [50, 66];
-      const y0 = 31;
-      for (const cx of centers) {
-        if (mode === "smile") {
-          for (let dx = -3; dx <= 3; dx++) {
-            const dy = Math.round((dx * dx) * 0.18);
-            grid[y0 + dy][cx + dx] = `<span style="color:#1b1d24">^</span>`;
-          }
-        } else {
-          for (let dy = -3; dy <= 3; dy++) {
-            for (let dx = -4; dx <= 4; dx++) {
-              if ((dx / 4.2) ** 2 + (dy / 3.4) ** 2 <= 1) {
-                const isShine = dx === -2 && dy === -2;
-                const isPupil = Math.abs(dx) <= 1 && Math.abs(dy) <= 1;
-                const ch = isShine ? "O" : isPupil ? "@" : "#";
-                const col = isShine ? "#ffffff" : isPupil ? "#0d1610" : "#3be084";
-                grid[y0 + dy][cx + dx] = `<span style="color:${col}">${ch}</span>`;
-              }
+        /* =====================================================================
+           2. SOFT AMBIENT MUSIC BOX SYNTH (Tone.js)
+        ====================================================================== */
+        let isSoundOn = false;
+        let synth = null;
+        let melodyLoop = null;
+
+        function initAudio() {
+            if (synth) return;
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.08, decay: 0.4, sustain: 0.2, release: 1.5 },
+                volume: -14
+            }).toDestination();
+
+            const notes = ["E5", "G5", "C6", "B5", "G5", "A5", "E5", "G5", "F5", "A5", "D5", "G5"];
+            let step = 0;
+
+            melodyLoop = new Tone.Loop((time) => {
+                if (isSoundOn) {
+                    synth.triggerAttackRelease(notes[step % notes.length], "4n", time);
+                    step++;
+                }
+            }, "2n");
+        }
+
+        async function toggleSound() {
+            try {
+                await Tone.start();
+                initAudio();
+                isSoundOn = !isSoundOn;
+
+                const iconEl = document.getElementById('soundIcon');
+                const labelEl = document.getElementById('soundLabel');
+
+                if (isSoundOn) {
+                    Tone.Transport.start();
+                    melodyLoop.start(0);
+                    iconEl.textContent = '🎵';
+                    labelEl.textContent = 'เสียงเพลง: เปิด';
+                } else {
+                    melodyLoop.stop();
+                    iconEl.textContent = '🔇';
+                    labelEl.textContent = 'เสียงเพลง: ปิด';
+                }
+            } catch (err) {
+                console.warn("Audio start blocked or failed:", err);
             }
-          }
         }
-      }
-    }
 
-    const replayBtn = document.getElementById("replayBtn");
-    const glowBtn = document.getElementById("glowBtn");
-    const snowBtn = document.getElementById("snowBtn");
-
-    replayBtn.onclick = () => { startTime = performance.now(); };
-    glowBtn.onclick = () => {
-      glowOn = !glowOn;
-      glowBtn.textContent = `แสงไฟ: ${glowOn ? "เปิด" : "ปิด"}`;
-      artEl.style.textShadow = glowOn ? "0 0 11px rgba(255, 225, 235, 0.24)" : "none";
-    };
-    snowBtn.onclick = () => {
-      snowOn = !snowOn;
-      snowBtn.textContent = `หิมะ: ${snowOn ? "เปิด" : "ปิด"}`;
-    };
-    artEl.style.textShadow = "0 0 11px rgba(255, 225, 235, 0.24)";
-
-    const flakes = Array.from({ length: 42 }, (_, i) => ({
-      x: (i * 29) % W,
-      y: (i * 17) % H,
-      speed: 2.2 + (i % 5) * 0.65,
-      drift: (i % 2 === 0 ? 1 : -1) * (0.4 + (i % 3) * 0.25),
-      ch: i % 3 === 0 ? "*" : "."
-    }));
-
-    function render(now) {
-      const t = ((now - startTime) / 1000) % 14.5;
-      const grid = Array.from({ length: H }, () => Array(W).fill(" "));
-
-      // หิมะโปรยด้านหลัง
-      if (snowOn) {
-        for (const f of flakes) {
-          const fx = Math.floor((f.x + Math.sin(t * 1.4 + f.y) * 2.2 + t * f.drift + W * 20) % W);
-          const fy = Math.floor((f.y + t * f.speed) % H);
-          grid[fy][fx] = `<span style="color:rgba(225,240,255,0.45)">${f.ch}</span>`;
+        function playChimeNote(note = "C6") {
+            if (!isSoundOn || !synth) return;
+            try {
+                synth.triggerAttackRelease(note, "8n");
+            } catch (e) {}
         }
-      }
 
-      // 00-03.4s: จุดสว่างวิ่งลากโครงแมว
-      if (t < 3.4 && outlinePoints.length > 0) {
-        const count = Math.min(outlinePoints.length, Math.floor((t / 3.4) * outlinePoints.length * 1.4));
-        for (let i = 0; i < count; i++) {
-          const p = outlinePoints[i];
-          const isHead = i > count - 18;
-          grid[p.y][p.x] = isHead
-            ? `<span style="color:#fff6cc">@</span>`
-            : `<span style="color:#d6dce8">.</span>`;
+        /* =====================================================================
+           3. INTERACTIVE CARD LOGIC
+        ====================================================================== */
+        function openAnniversaryCard() {
+            const intro = document.getElementById('introScreen');
+            const mainCard = document.getElementById('mainCardScreen');
+
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            for (let i = 0; i < 24; i++) {
+                burstParticles.push(new BurstHeart(cx, cy));
+            }
+
+            playChimeNote("G5");
+
+            intro.style.opacity = '0';
+            intro.style.transform = 'scale(0.95)';
+
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                mainCard.classList.remove('hidden');
+                void mainCard.offsetWidth;
+                mainCard.style.opacity = '1';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 600);
         }
-      }
 
-      // เติมเลเยอร์ตามเวลา
-      const reveal = Math.max(0, (t - 1.6) / 4.2);
-      for (let i = 0; i < cells.length; i++) {
-        const c = cells[i];
-        if (c.order > reveal) continue;
-        const pulse = glowOn && c.kind === "bulb" && ((i + Math.floor(t * 6)) % 7 === 0);
-        const twinkle = glowOn && ((i + Math.floor(t * 7)) % 43 === 0);
-        const col = pulse ? "#fff7c2" : twinkle ? "#ffffff" : c.col;
-        grid[c.y][c.x] = `<span style="color:${col}">${c.ch}</span>`;
-      }
-
-      // สลับสีหน้า
-      if (t >= 2.8) {
-        const eyeMode = (t >= 6.8 && t <= 10.6) ? "big" : "smile";
-        drawEyes(grid, eyeMode);
-      }
-
-      // mew! ข้างต้นไม้
-      if (t >= 8.6 && t <= 10.8) {
-        const txt = "mew!";
-        for (let i = 0; i < txt.length; i++) {
-          grid[22][80 + i] = `<span style="color:#ffe599">${txt[i]}</span>`;
+        function toggleFlip(cardElement) {
+            cardElement.classList.toggle('flipped');
+            playChimeNote("E6");
         }
-      }
 
-      // หัวใจชมพูลอยขึ้นเหนือหัวแมว
-      if (t >= 9.6) {
-        const hearts = [
-          [53, 12], [62, 10], [58, 7], [49, 8], [67, 9]
+        let loveCount = 0;
+        const sweetMessages = [
+            "รักเธอนะ 💙",
+            "อยู่ด้วยกันไปนานๆ นะ ✨",
+            "เธอเก่งที่สุดเลย ☁️",
+            "คิดถึงเธอจัง 💫",
+            "สุขสันต์วันครบรอบ 1 ปี 🎉",
+            "เค้าโชคดีที่มีเธอ 💙",
+            "จุ๊บๆ นะคนเก่ง 🩵"
         ];
-        for (let h = 0; h < hearts.length; h++) {
-          const hx = hearts[h][0];
-          const hy = Math.max(4, Math.round(hearts[h][1] - ((t - 9.6) * 1.15 + h * 0.7) % 5));
-          grid[hy][hx] = `<span style="color:#ff7aa8">♥</span>`;
+
+        function spawnLoveToast(originX, topY, customText = null) {
+            const toast = document.createElement('div');
+            toast.className = 'floating-love-toast font-handwriting text-sm sm:text-base font-bold text-sky-200 bg-sky-900/80 border border-sky-400/40 px-4 py-1.5 rounded-full backdrop-blur-md';
+            toast.textContent = customText || sweetMessages[Math.floor(Math.random() * sweetMessages.length)];
+
+            const randomOffsetX = (Math.random() - 0.5) * 90;
+            toast.style.left = `${originX + randomOffsetX}px`;
+            toast.style.top = `${topY - 10}px`;
+
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 1800);
         }
-      }
 
-      // Merry Christmas ด้านบน
-      if (t >= 10.4) {
-        const line1 = "Merry";
-        const line2 = "Christmas";
-        const show1 = Math.min(line1.length, Math.floor((t - 10.4) * 5));
-        const show2 = Math.max(0, Math.min(line2.length, Math.floor((t - 11.2) * 5)));
-        for (let i = 0; i < show1; i++) grid[2][53 + i] = `<span style="color:#ff8fa3">${line1[i]}</span>`;
-        for (let i = 0; i < show2; i++) grid[6][49 + i] = `<span style="color:#ffe9a8">${line2[i]}</span>`;
-      }
+        function triggerLoveBurst(event) {
+            loveCount++;
+            document.getElementById('loveCountDisplay').textContent = loveCount;
+            playChimeNote("C6");
 
-      artEl.innerHTML = grid.map(row => row.join("")).join("\n");
-      requestAnimationFrame(render);
-    }
+            const btn = document.getElementById('sendLoveBtn');
+            const rect = btn.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
 
-    requestAnimationFrame(render);
-  </script>
+            for (let i = 0; i < 18; i++) {
+                burstParticles.push(new BurstHeart(originX, originY));
+            }
+            spawnLoveToast(originX, rect.top);
+        }
+
+        function petWhiteCat(event) {
+            loveCount++;
+            document.getElementById('loveCountDisplay').textContent = loveCount;
+            playChimeNote("A5");
+
+            const rect = event.currentTarget.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 12; i++) {
+                burstParticles.push(new BurstHeart(originX, originY));
+            }
+            spawnLoveToast(originX, rect.top, "เมี๊ยว~ รักเธอนะ 💙");
+        }
+    </script>
 </body>
 </html>
