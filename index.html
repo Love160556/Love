@@ -41,6 +41,29 @@
             border: 1px solid rgba(254, 205, 211, 0.3);
         }
 
+        /* Sliding Lock Wheel */
+        .lock-wheel {
+            user-select: none;
+            touch-action: none;
+            background: rgba(9, 25, 20, 0.85);
+            border: 1.5px solid rgba(253, 224, 71, 0.45);
+            box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+        .lock-wheel.matched {
+            border-color: rgba(74, 222, 128, 0.85);
+            box-shadow: inset 0 0 14px rgba(74, 222, 128, 0.25), 0 0 18px rgba(74, 222, 128, 0.35);
+        }
+        @keyframes shakeLock {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-9px); }
+            40% { transform: translateX(9px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .shake-lock {
+            animation: shakeLock 0.42s ease;
+        }
+
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
             50% { transform: translateY(-9px) rotate(2deg); }
@@ -117,13 +140,14 @@
         .bulb.d3 { animation-delay: 0.9s; }
         .bulb.d4 { animation-delay: 1.35s; }
 
-        /* Gift Box Bounce */
-        .gift-box {
+        /* Gift Box Next to Tree */
+        .tree-gift {
             cursor: pointer;
+            transform-origin: center bottom;
             transition: transform 0.2s ease;
         }
-        .gift-box:hover { transform: translateY(-4px) scale(1.03); }
-        .gift-box:active { transform: scale(0.95); }
+        .tree-gift:hover { transform: scale(1.08) translateY(-2px); }
+        .tree-gift:active { transform: scale(0.94); }
 
         /* Christmas White Cat Animations */
         .cat-tail {
@@ -199,8 +223,82 @@
         <span class="hidden sm:inline" id="soundLabel">เสียงเพลง: ปิด</span>
     </button>
 
+    <!-- SCREEN 0: SLIDING COMBINATION LOCK -->
+    <section id="lockScreen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10 text-center fade-transition">
+        <div id="lockCard" class="max-w-md w-full glass-panel rounded-3xl p-7 sm:p-9 relative overflow-hidden">
+            <div class="absolute -top-16 -left-16 w-40 h-40 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -right-16 w-40 h-40 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="mb-4 flex justify-center">
+                <div id="lockIconBox" class="w-20 h-20 rounded-full bg-gradient-to-tr from-rose-600/40 to-amber-300/30 border border-amber-200/50 flex items-center justify-center animate-float animate-glow">
+                    <span id="lockIcon" class="text-4xl">🔐</span>
+                </div>
+            </div>
+
+            <span class="inline-block px-4 py-1 rounded-full bg-rose-500/20 border border-amber-200/40 text-amber-200 text-xs font-medium tracking-wider mb-3">
+                LOCKED ANNIVERSARY CARD
+            </span>
+
+            <h1 class="font-handwriting text-2xl sm:text-3xl font-bold text-white mb-2">
+                ใส่รหัสกุญแจก่อนนะ
+            </h1>
+            <p class="text-xs text-amber-100/75 mb-5">
+                เลื่อนตัวเลขขึ้น-ลง หรือกด ▲ ▼ เพื่อปลดล็อก
+            </p>
+
+            <!-- 3 Sliding Wheels: 31 - 12 - 68 -->
+            <div class="flex items-center justify-center gap-2.5 sm:gap-3 mb-4">
+                <!-- Wheel 1 -->
+                <div class="flex flex-col items-center gap-1">
+                    <button type="button" onclick="stepWheel(0, 1)" class="text-amber-200/80 hover:text-white text-xs px-2 py-0.5 cursor-pointer">▲</button>
+                    <div class="lock-wheel w-20 sm:w-22 h-28 rounded-2xl flex flex-col items-center justify-center relative overflow-hidden" data-wheel="0">
+                        <div class="text-xs text-amber-100/35 leading-none mb-1" id="prev0">00</div>
+                        <div class="text-3xl sm:text-4xl font-bold text-amber-300 tracking-wider py-1 border-y border-amber-300/30 w-full text-center" id="val0">00</div>
+                        <div class="text-xs text-amber-100/35 leading-none mt-1" id="next0">01</div>
+                    </div>
+                    <button type="button" onclick="stepWheel(0, -1)" class="text-amber-200/80 hover:text-white text-xs px-2 py-0.5 cursor-pointer">▼</button>
+                </div>
+
+                <span class="text-2xl font-bold text-amber-300/70">•</span>
+
+                <!-- Wheel 2 -->
+                <div class="flex flex-col items-center gap-1">
+                    <button type="button" onclick="stepWheel(1, 1)" class="text-amber-200/80 hover:text-white text-xs px-2 py-0.5 cursor-pointer">▲</button>
+                    <div class="lock-wheel w-20 sm:w-22 h-28 rounded-2xl flex flex-col items-center justify-center relative overflow-hidden" data-wheel="1">
+                        <div class="text-xs text-amber-100/35 leading-none mb-1" id="prev1">00</div>
+                        <div class="text-3xl sm:text-4xl font-bold text-amber-300 tracking-wider py-1 border-y border-amber-300/30 w-full text-center" id="val1">00</div>
+                        <div class="text-xs text-amber-100/35 leading-none mt-1" id="next1">01</div>
+                    </div>
+                    <button type="button" onclick="stepWheel(1, -1)" class="text-amber-200/80 hover:text-white text-xs px-2 py-0.5 cursor-pointer">▼</button>
+                </div>
+
+                <span class="text-2xl font-bold text-amber-300/70">•</span>
+
+                <!-- Wheel 3 -->
+                <div class="flex flex-col items-center gap-1">
+                    <button type="button" onclick="stepWheel(2, 1)" class="text-amber-200/80 hover:text-white text-xs px-2 py-0.5 cursor-pointer">▲</button>
+                    <div class="lock-wheel w-20 sm:w-22 h-28 rounded-2xl flex flex-col items-center justify-center relative overflow-hidden" data-wheel="2">
+                        <div class="text-xs text-amber-100/35 leading-none mb-1" id="prev2">00</div>
+                        <div class="text-3xl sm:text-4xl font-bold text-amber-300 tracking-wider py-1 border-y border-amber-300/30 w-full text-center" id="val2">00</div>
+                        <div class="text-xs text-amber-100/35 leading-none mt-1" id="next2">01</div>
+                    </div>
+                    <button type="button" onclick="stepWheel(2, -1)" class="text-amber-200/80 hover:text-white text-xs px-2 py-0.5 cursor-pointer">▼</button>
+                </div>
+            </div>
+
+            <p id="lockHint" class="font-handwriting text-base sm:text-lg text-amber-200 mb-5">
+                รหัสอะไรนะะ🤪😋
+            </p>
+
+            <button type="button" onclick="checkUnlockCode()"
+                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-semibold text-base shadow-lg shadow-rose-900/50 transform transition duration-200 active:scale-95 cursor-pointer">
+                ปลดล็อกกุญแจ 🔓
+            </button>
+        </div>
+    </section>
+
     <!-- SCREEN 1: OPENING ENVELOPE -->
-    <main id="introScreen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10 text-center fade-transition">
+    <main id="introScreen" class="hidden opacity-0 relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10 text-center fade-transition">
         <div class="max-w-md w-full glass-panel rounded-3xl p-8 sm:p-10 relative overflow-hidden">
             <div class="absolute -top-16 -left-16 w-40 h-40 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
             <div class="absolute -bottom-16 -right-16 w-40 h-40 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -314,22 +412,19 @@
         <article class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
             <div class="flex items-center gap-2 text-amber-300 mb-4">
                 <span class="text-lg">🎄</span>
-                <span class="font-handwriting text-lg font-semibold">จดหมายจากใจเค้า ถึงเธอ</span>
+                <span class="font-handwriting text-lg font-semibold">จดหมายจากเค้าา</span>
                 <div class="flex-1 h-px bg-gradient-to-r from-amber-300/50 to-transparent"></div>
             </div>
 
             <div class="space-y-4 text-amber-50/95 text-sm sm:text-base font-light leading-relaxed">
                 <p>
-                    เผลอแป๊บเดียว เราก็คบกันครบ <span class="text-amber-300 font-medium">1 ปีเต็ม</span> แถมยังใกล้เทศกาลคริสต์มาสด้วยนะเธอ...
+                    แปปเดวก็ถึงวันครบรอบแล้วนะะ เค้าขอขอบคุณเธอมากกๆ ที่อยู่กับเค้าในปีนี้นะะ
                 </p>
                 <p>
-                    ขอบคุณเธอมากๆ เลยนะที่เข้ามาเป็นความสุข เป็นรอยยิ้ม และเป็นพื้นที่ปลอดภัยให้เค้าเสมอมา ตลอด 1 ปีที่ผ่านมา เราอาจจะมีทั้งวันที่หัวเราะด้วยกัน วันที่งอแงใส่กัน หรือวันที่เหนื่อยจากเรื่องต่างๆ แต่ขอบคุณเธอที่ไม่เคยปล่อยมือเค้าไปไหน และคอยอยู่ข้างๆ รับฟังเค้ามาตลอด
-                </p>
-                <p>
-                    การมีเธออยู่ในชีวิต ทำให้ทุกวันธรรมดาของเค้ากลายเป็นวันที่พิเศษขึ้นมากจริงๆ เค้าสัญญาว่าจะคอยดูแลเธอให้ดีขึ้นในทุกๆ วัน ใจเย็นกับเธอให้มากขึ้น และรักเธอให้มากขึ้นในทุกๆ ปีต่อจากนี้นะ
+                    การที่มีเธออยู่เค้ามีความสุขขมักกๆ การที่มีเธออยู่เปลี่ยนจากวันธรรมดา เป็นวันที่พิเศษมักก เพราะมีเธออยู่วว เค้าก็ไม่ขออะไรมากแต่ขอให้เธออยู่กับเค้าไปนานนๆ อยู่ด้วยกานนปายยทุกกๆปีนะะคั้บบ
                 </p>
                 <p class="pt-2 font-handwriting text-lg sm:text-xl text-amber-200 font-semibold text-right">
-                    Merry Christmas &amp; รักเธอนะ ❤️
+                    Merry Christmas ย้อนหลังนะคับบ เค้าร้ากเธอนะะ ❤️
                 </p>
             </div>
         </article>
@@ -355,67 +450,69 @@
             </div>
         </div>
 
-        <!-- Section 4: Bottom Christmas Scene (Tree + Gifts + White Cat in Santa Outfit) -->
+        <!-- Section 4: Bottom Christmas Scene -->
         <section class="glass-panel rounded-3xl p-5 sm:p-6 text-center space-y-3">
-            <div class="flex items-end justify-center gap-2 sm:gap-4 pt-1">
-                <!-- Decorated Christmas Tree -->
-                <div onclick="sparkleTree(event)" role="button" tabindex="0" aria-label="แตะต้นคริสต์มาส"
-                    class="cursor-pointer select-none transition transform active:scale-95 shrink-0">
-                    <svg class="w-24 h-36 sm:w-28 sm:h-40 overflow-visible drop-shadow-[0_8px_18px_rgba(250,204,21,0.2)]" viewBox="0 0 120 170">
-                        <!-- Star -->
-                        <polygon points="60,8 65,20 78,20 68,28 72,41 60,33 48,41 52,28 42,20 55,20" fill="#fde047"/>
-                        <!-- Trunk -->
-                        <rect x="50" y="138" width="20" height="22" rx="3" fill="#5c3a21"/>
-                        <!-- Tree layers -->
-                        <polygon points="60,30 22,82 98,82" fill="#1b6b4b"/>
-                        <polygon points="60,56 16,112 104,112" fill="#155c40"/>
-                        <polygon points="60,84 10,142 110,142" fill="#104c34"/>
-                        <!-- Snow caps -->
-                        <path d="M40 62q10 7 20 0q10 7 20 0" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M30 98q15 9 30 0q15 9 30 0" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round"/>
-                        <!-- Twinkling bulbs -->
-                        <circle class="bulb" cx="48" cy="70" r="4.5" fill="#fb7185"/>
-                        <circle class="bulb d2" cx="72" cy="74" r="4.5" fill="#fde047"/>
-                        <circle class="bulb d3" cx="38" cy="105" r="4.5" fill="#38bdf8"/>
-                        <circle class="bulb d4" cx="64" cy="100" r="4.5" fill="#f43f5e"/>
-                        <circle class="bulb d2" cx="84" cy="108" r="4.5" fill="#fde047"/>
-                        <circle class="bulb d3" cx="32" cy="133" r="4.5" fill="#fde047"/>
-                        <circle class="bulb" cx="58" cy="128" r="4.5" fill="#fb7185"/>
-                        <circle class="bulb d4" cx="88" cy="134" r="4.5" fill="#38bdf8"/>
-                    </svg>
+            <div class="flex items-end justify-center gap-1 sm:gap-3 pt-1">
+                <!-- Decorated Christmas Tree + Gift Boxes beside it -->
+                <div class="relative flex items-end shrink-0">
+                    <div onclick="sparkleTree(event)" role="button" tabindex="0" aria-label="แตะต้นคริสต์มาส"
+                        class="cursor-pointer select-none transition transform active:scale-95">
+                        <svg class="w-28 h-36 sm:w-32 sm:h-40 overflow-visible drop-shadow-[0_8px_18px_rgba(250,204,21,0.2)]" viewBox="0 0 120 170">
+                            <polygon points="60,8 65,20 78,20 68,28 72,41 60,33 48,41 52,28 42,20 55,20" fill="#fde047"/>
+                            <rect x="50" y="138" width="20" height="22" rx="3" fill="#5c3a21"/>
+                            <polygon points="60,30 22,82 98,82" fill="#1b6b4b"/>
+                            <polygon points="60,56 16,112 104,112" fill="#155c40"/>
+                            <polygon points="60,84 10,142 110,142" fill="#104c34"/>
+                            <path d="M40 62q10 7 20 0q10 7 20 0" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M30 98q15 9 30 0q15 9 30 0" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round"/>
+                            <circle class="bulb" cx="48" cy="70" r="4.5" fill="#fb7185"/>
+                            <circle class="bulb d2" cx="72" cy="74" r="4.5" fill="#fde047"/>
+                            <circle class="bulb d3" cx="38" cy="105" r="4.5" fill="#38bdf8"/>
+                            <circle class="bulb d4" cx="64" cy="100" r="4.5" fill="#f43f5e"/>
+                            <circle class="bulb d2" cx="84" cy="108" r="4.5" fill="#fde047"/>
+                            <circle class="bulb d3" cx="32" cy="133" r="4.5" fill="#fde047"/>
+                            <circle class="bulb" cx="58" cy="128" r="4.5" fill="#fb7185"/>
+                            <circle class="bulb d4" cx="88" cy="134" r="4.5" fill="#38bdf8"/>
+                        </svg>
+                    </div>
+
+                    <div onclick="openTreeGifts(event)" role="button" tabindex="0" aria-label="แตะกล่องของขวัญข้างต้นคริสต์มาส"
+                        class="tree-gift -ml-6 mb-1 select-none">
+                        <svg class="w-16 h-16 sm:w-20 sm:h-20 overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" viewBox="0 0 90 80">
+                            <rect x="8" y="34" width="38" height="38" rx="4" fill="#e11d48"/>
+                            <rect x="23" y="34" width="8" height="38" fill="#fde047"/>
+                            <rect x="5" y="27" width="44" height="10" rx="3" fill="#fb7185"/>
+                            <rect x="22" y="27" width="10" height="10" fill="#fde047"/>
+                            <path d="M27 27c-6-10-14-4-7 0m7 0c6-10 14-4 7 0" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+                            <rect x="42" y="48" width="30" height="24" rx="4" fill="#f59e0b"/>
+                            <rect x="54" y="48" width="6" height="24" fill="#fff8f0"/>
+                            <rect x="39" y="42" width="36" height="8" rx="3" fill="#fbbf24"/>
+                            <rect x="53.5" y="42" width="7" height="8" fill="#fff8f0"/>
+                            <path d="M57 42c-5-8-11-3-5 0m5 0c5-8 11-3 5 0" fill="none" stroke="#fff8f0" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                 </div>
 
                 <!-- White Cat Wearing Santa Hat & Scarf -->
                 <div onclick="petWhiteCat(event)" role="button" tabindex="0" aria-label="แตะน้องแมวสีขาวใส่ชุดคริสต์มาส"
                     class="cursor-pointer select-none transition transform active:scale-95 shrink-0">
-                    <svg class="w-44 h-36 sm:w-52 sm:h-40 overflow-visible drop-shadow-[0_10px_22px_rgba(251,113,133,0.28)]" viewBox="0 0 260 165">
-                        <!-- Floating hearts -->
+                    <svg class="w-40 h-36 sm:w-48 sm:h-40 overflow-visible drop-shadow-[0_10px_22px_rgba(251,113,133,0.28)]" viewBox="0 0 260 165">
                         <g id="catHearts">
                             <path class="cat-heart" d="M132 14c-3.5-6-13-6-15.5 1-2.5 6 5.5 12 15.5 20 10-8 18-14 15.5-20-2.5-7-12-7-15.5-1z" fill="#fb7185"/>
                             <path class="cat-heart h2" d="M196 36c-2.8-4.8-10-4.8-12 0.8-2 4.8 4.2 9.5 12 15.8 7.8-6.3 14-11 12-15.8-2-5.6-9.2-5.6-12-0.8z" fill="#fde047"/>
                             <path class="cat-heart h3" d="M72 40c-2.8-4.8-10-4.8-12 0.8-2 4.8 4.2 9.5 12 15.8 7.8-6.3 14-11 12-15.8-2-5.6-9.2-5.6-12-0.8z" fill="#fda4af"/>
                         </g>
-
-                        <!-- Shadow -->
                         <ellipse cx="132" cy="152" rx="66" ry="8" fill="rgba(0, 0, 0, 0.42)"/>
-
-                        <!-- Tail -->
                         <path class="cat-tail" d="M178 134c24 2 40-13 38-31-1-12-11-18-19-14-6 3-5 11 2 14 5 2 10-2 10-6"
                               fill="none" stroke="#fff8f0" stroke-width="12" stroke-linecap="round"/>
-
-                        <!-- Body + Santa Coat Trim -->
                         <path d="M88 146c0-28 15-48 44-48s44 20 44 48z" fill="#ffffff"/>
                         <path d="M92 144h80v8H92z" fill="#e11d48"/>
                         <rect x="128" y="102" width="8" height="44" rx="3" fill="#e11d48"/>
-
-                        <!-- Paws -->
                         <ellipse cx="109" cy="146" rx="13" ry="7.5" fill="#fff8f0"/>
                         <g class="cat-paw-wave">
                             <ellipse cx="166" cy="124" rx="11.5" ry="13.5" fill="#ffffff"/>
                             <circle cx="166" cy="126" r="4.5" fill="#fda4af"/>
                         </g>
-
-                        <!-- Ears -->
                         <g class="cat-ear-l">
                             <path d="M96 78l5-32 24 19z" fill="#ffffff"/>
                             <path d="M104 72l3-18 13 10z" fill="#fda4af"/>
@@ -424,41 +521,25 @@
                             <path d="M168 78l-5-32-24 19z" fill="#ffffff"/>
                             <path d="M160 72l-3-18-13 10z" fill="#fda4af"/>
                         </g>
-
-                        <!-- Head -->
                         <ellipse cx="132" cy="86" rx="43" ry="33" fill="#ffffff"/>
-
-                        <!-- Santa Hat -->
                         <path d="M92 73c6-26 32-44 62-36 14 4 24 14 29 27-22-5-56-4-91 9z" fill="#e11d48"/>
                         <rect x="90" y="65" width="84" height="14" rx="7" fill="#fff8f0"/>
                         <circle cx="184" cy="64" r="9.5" fill="#fff8f0"/>
-
-                        <!-- Cheeks -->
                         <ellipse cx="103" cy="94" rx="8" ry="4.8" fill="#fb7185" opacity="0.5"/>
                         <ellipse cx="161" cy="94" rx="8" ry="4.8" fill="#fb7185" opacity="0.5"/>
-
-                        <!-- Eyes -->
                         <circle cx="114" cy="87" r="6.8" fill="#1b263b"/>
                         <circle cx="150" cy="87" r="6.8" fill="#1b263b"/>
                         <circle cx="111.8" cy="84.8" r="2.5" fill="#ffffff"/>
                         <circle cx="147.8" cy="84.8" r="2.5" fill="#ffffff"/>
-
-                        <!-- Blinking Eyelids -->
                         <g class="cat-eyelid">
                             <rect x="106" y="80" width="16" height="14" rx="7" fill="#ffffff"/>
                             <rect x="142" y="80" width="16" height="14" rx="7" fill="#ffffff"/>
                             <path d="M108 87q6 3.5 12 0M144 87q6 3.5 12 0" fill="none" stroke="#1b263b" stroke-width="2" stroke-linecap="round"/>
                         </g>
-
-                        <!-- Nose & Mouth -->
                         <path d="M128.5 93.5h7l-3.5 4.5z" fill="#fb7185"/>
                         <path d="M123 100.5q4.5 5 9 0q4.5 5 9 0" fill="none" stroke="#1b263b" stroke-width="2.2" stroke-linecap="round"/>
-
-                        <!-- Whiskers -->
                         <path d="M89 89l-14-3M89 95l-15 2.5M175 89l14-3M175 95l15 2.5"
                               fill="none" stroke="#ffe4e6" stroke-width="2" stroke-linecap="round"/>
-
-                        <!-- Festive Scarf -->
                         <rect x="98" y="110" width="68" height="13" rx="6.5" fill="#dc2626"/>
                         <rect x="114" y="110" width="7" height="13" fill="#fde047"/>
                         <rect x="143" y="110" width="7" height="13" fill="#fde047"/>
@@ -468,23 +549,8 @@
                 </div>
             </div>
 
-            <!-- Interactive Gift Boxes Row -->
-            <div class="grid grid-cols-3 gap-2.5 pt-1">
-                <button onclick="openGift(0, event)" class="gift-box glass-card-inner rounded-2xl py-3 px-2 flex flex-col items-center gap-1">
-                    <span class="text-2xl" id="giftIcon0">🎁</span>
-                    <span class="text-[11px] text-amber-100">กล่องที่ 1</span>
-                </button>
-                <button onclick="openGift(1, event)" class="gift-box glass-card-inner rounded-2xl py-3 px-2 flex flex-col items-center gap-1">
-                    <span class="text-2xl" id="giftIcon1">🎁</span>
-                    <span class="text-[11px] text-amber-100">กล่องที่ 2</span>
-                </button>
-                <button onclick="openGift(2, event)" class="gift-box glass-card-inner rounded-2xl py-3 px-2 flex flex-col items-center gap-1">
-                    <span class="text-2xl" id="giftIcon2">🎁</span>
-                    <span class="text-[11px] text-amber-100">กล่องที่ 3</span>
-                </button>
-            </div>
-            <p id="giftMessage" class="text-xs text-amber-200/90 min-h-[18px]">
-                แตะน้องแมว ต้นคริสต์มาส หรือกล่องของขวัญได้เลย 🐾🎄
+            <p id="sceneMessage" class="text-xs text-amber-200/90 min-h-[18px] pt-1">
+                ขอให้คริสต์มาสนี้และทุกปีต่อจากนี้มีเธออยู่ข้างๆ ❤️🎄
             </p>
         </section>
 
@@ -494,6 +560,99 @@
     </section>
 
     <script>
+        /* =====================================================================
+           0. SLIDING COMBINATION LOCK (31 - 12 - 68)
+        ====================================================================== */
+        const SECRET_CODE = [31, 12, 68];
+        const wheelValues = [0, 0, 0];
+
+        function pad2(n) {
+            return String(((n % 100) + 100) % 100).padStart(2, '0');
+        }
+
+        function renderWheels() {
+            for (let i = 0; i < 3; i++) {
+                const v = wheelValues[i];
+                document.getElementById(`prev${i}`).textContent = pad2(v - 1);
+                document.getElementById(`val${i}`).textContent = pad2(v);
+                document.getElementById(`next${i}`).textContent = pad2(v + 1);
+                const el = document.querySelector(`.lock-wheel[data-wheel="${i}"]`);
+                el.classList.toggle('matched', v === SECRET_CODE[i]);
+            }
+        }
+
+        function stepWheel(index, delta) {
+            wheelValues[index] = (wheelValues[index] + delta + 100) % 100;
+            renderWheels();
+            playChimeNote("A5");
+        }
+
+        // Drag / Swipe support on each lock wheel
+        document.querySelectorAll('.lock-wheel').forEach((wheel) => {
+            const idx = Number(wheel.dataset.wheel);
+            let startY = null;
+            let acc = 0;
+
+            wheel.addEventListener('pointerdown', (e) => {
+                startY = e.clientY;
+                acc = 0;
+                wheel.setPointerCapture(e.pointerId);
+            });
+
+            wheel.addEventListener('pointermove', (e) => {
+                if (startY === null) return;
+                const dy = startY - e.clientY;
+                startY = e.clientY;
+                acc += dy;
+                if (Math.abs(acc) >= 14) {
+                    stepWheel(idx, acc > 0 ? 1 : -1);
+                    acc = 0;
+                }
+            });
+
+            wheel.addEventListener('pointerup', () => { startY = null; });
+            wheel.addEventListener('pointercancel', () => { startY = null; });
+        });
+
+        function checkUnlockCode() {
+            const isMatch = wheelValues.every((v, i) => v === SECRET_CODE[i]);
+            const lockScreen = document.getElementById('lockScreen');
+            const introScreen = document.getElementById('introScreen');
+            const lockHint = document.getElementById('lockHint');
+            const lockIcon = document.getElementById('lockIcon');
+            const lockCard = document.getElementById('lockCard');
+
+            if (isMatch) {
+                lockIcon.textContent = '🔓';
+                lockHint.textContent = 'ถูกต้องง! กำลังเปิดการ์ดนะ ❤️';
+                playChimeNote("C6");
+
+                const cx = window.innerWidth / 2;
+                const cy = window.innerHeight / 2;
+                for (let i = 0; i < 24; i++) burstParticles.push(new BurstHeart(cx, cy));
+
+                lockScreen.style.opacity = '0';
+                lockScreen.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    lockScreen.classList.add('hidden');
+                    introScreen.classList.remove('hidden');
+                    void introScreen.offsetWidth;
+                    introScreen.style.opacity = '1';
+                }, 500);
+            } else {
+                playChimeNote("D5");
+                lockHint.textContent = 'ยังไม่ถูกน้า รหัสอะไรนะะ🤪😋';
+                lockCard.classList.remove('shake-lock');
+                void lockCard.offsetWidth;
+                lockCard.classList.add('shake-lock');
+            }
+        }
+
+        renderWheels();
+
+        /* =====================================================================
+           1. BACKGROUND SNOW & FESTIVE HEARTS
+        ====================================================================== */
         const canvas = document.getElementById('bgCanvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -603,6 +762,9 @@
             animateCanvas();
         };
 
+        /* =====================================================================
+           2. SOFT AMBIENT MUSIC BOX SYNTH (Tone.js)
+        ====================================================================== */
         let isSoundOn = false;
         let synth = null;
         let melodyLoop = null;
@@ -650,6 +812,9 @@
             try { synth.triggerAttackRelease(note, "8n"); } catch (e) {}
         }
 
+        /* =====================================================================
+           3. INTERACTIVE CARD LOGIC
+        ====================================================================== */
         function openAnniversaryCard() {
             const intro = document.getElementById('introScreen');
             const mainCard = document.getElementById('mainCardScreen');
@@ -676,12 +841,12 @@
 
         let loveCount = 0;
         const sweetMessages = [
-            "Merry Christmas นะ ❤️",
+            "Merry Christmas ย้อนหลังนะคับบ ❤️",
             "อยู่ด้วยกันไปนานๆ นะ ✨",
             "เธอคือของขวัญที่ดีที่สุด 🎄",
             "คิดถึงเธอจัง ❄️",
             "สุขสันต์วันครบรอบ 1 ปี 🎉",
-            "เค้าโชคดีที่มีเธอ ❤️"
+            "เค้าร้ากเธอนะะ ❤️"
         ];
 
         function spawnLoveToast(originX, topY, customText = null) {
@@ -721,23 +886,25 @@
             const rect = event.currentTarget.getBoundingClientRect();
             const originX = rect.left + rect.width / 2;
             for (let i = 0; i < 12; i++) burstParticles.push(new BurstHeart(originX, rect.top + rect.height / 2));
-            document.getElementById('giftMessage').textContent = "✨ ต้นคริสต์มาสส่องแสงรับวันครบรอบของเราแล้วนะ";
+            document.getElementById('sceneMessage').textContent = "✨ ต้นคริสต์มาสส่องแสงรับวันครบรอบของเราแล้วนะ";
         }
 
         const giftRewards = [
-            "🎟️ คูปองกอดแน่นๆ 1 ที ใช้ได้ตลอดปี!",
+            "🎁 คูปองกอดแน่นๆ 1 ที ใช้ได้ตลอดปี!",
             "🍰 คูปองขนม/ของอร่อยที่เธอชอบ 1 มื้อ!",
             "💌 ขอให้คริสต์มาสนี้และทุกปีต่อจากนี้มีเธออยู่ข้างๆ"
         ];
+        let giftStep = 0;
 
-        function openGift(index, event) {
+        function openTreeGifts(event) {
             playChimeNote("G6");
-            const icon = document.getElementById(`giftIcon${index}`);
-            icon.textContent = "🎉";
             const rect = event.currentTarget.getBoundingClientRect();
             const originX = rect.left + rect.width / 2;
             for (let i = 0; i < 14; i++) burstParticles.push(new BurstHeart(originX, rect.top + rect.height / 2));
-            document.getElementById('giftMessage').textContent = giftRewards[index];
+            const msg = giftRewards[giftStep % giftRewards.length];
+            giftStep++;
+            document.getElementById('sceneMessage').textContent = msg;
+            spawnLoveToast(originX, rect.top, "เปิดของขวัญแล้ว! 🎁");
         }
     </script>
 </body>
